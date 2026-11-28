@@ -392,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     docker = shutil.which("docker")
     try:
-        pin = _image_pin(plugin_root)
+        pin = _image_pin(plugin_root) if docker is not None else None
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         message = f"cannot verify release image metadata: {exc}"
         if "--warn" in args:
@@ -404,7 +404,12 @@ def main(argv: list[str] | None = None) -> int:
     override = bool(os.environ.get("SIM_TOOLS_IMAGE"))
     if args[0] == "prewarm":
         if pin is None:
-            message = "no simulation tools image is configured"
+            if docker is None:
+                message = "docker is not on PATH; install Docker"
+                if _inside_conversation_container():
+                    message += _CONVERSATION_CONTAINER_HINT
+            else:
+                message = "no simulation tools image is configured"
             if "--warn" in args:
                 print(json.dumps({"verdict": "unknown", "warning": message}))
                 return 0
@@ -431,8 +436,9 @@ def main(argv: list[str] | None = None) -> int:
             detail = "docker is not on PATH; install Docker"
             if _inside_conversation_container():
                 detail += _CONVERSATION_CONTAINER_HINT
+            detail += "; configure SIM_TOOLS_IMAGE only if a tools image is still needed"
             missing.append(detail)
-        if image is None:
+        if docker is not None and image is None:
             missing.append(
                 "no image resolved from the sim image lock; run sim_launcher.py prewarm "
                 "or set SIM_TOOLS_IMAGE"
