@@ -51,12 +51,12 @@ def test_publish_excludes_generated_pins() -> None:
     assert "!plugins/sim/tools-image.json" in publish
 
 
-def test_publish_retriggers_for_workflow_and_lock_writer_changes() -> None:
+def test_publish_retriggers_for_workflow_and_waiver_changes() -> None:
     publish = (REPO_ROOT / ".github" / "workflows" / "publish-sim-images.yml").read_text(
         encoding="utf-8"
     )
     assert ".github/workflows/publish-sim-images.yml" in publish
-    assert "scripts/update_image_digest_lock.py" in publish
+    assert '".trivyignore"' in publish
 
 
 def test_ci_changes_glob_mirrors_publish_triggers() -> None:
