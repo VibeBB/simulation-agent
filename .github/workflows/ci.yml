@@ -52,14 +52,12 @@ jobs:
             exit 0
           fi
           git diff --name-only "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/changed-files"
-          # The publish trigger negates its generated locks and the
-          # docs-only README; mirror that so a lock-only bot branch or a
-          # README edit does not rebuild the image it pinned/described.
+          # Development digest locks and the Docker README do not rebuild images.
           grep -Ev '^(docker/image-digests\.json|plugins/sim/tools-image\.json|docker/README\.md)$' \
             "$RUNNER_TEMP/changed-files" > "$RUNNER_TEMP/relevant-files" || true
           # Keep this glob in sync with the publish workflow's paths: list
           # (tests/test_workflow_paths.py asserts the coverage).
-          if grep -Eq '^(docker/|src/|plugins/sim/|examples/|scripts/(smoke_image\.py|measure_image_tools\.py|print_locked_image\.py|pull_locked_image\.py|update_image_digest_lock\.py|publish_image_pin_pr\.sh|package_level_sbom\.py)|\.github/workflows/publish-sim-images\.yml|pyproject\.toml$|uv\.lock$|\.dockerignore$|LICENSE$)' "$RUNNER_TEMP/relevant-files"; then
+          if grep -Eq '^(docker/|src/|plugins/sim/|examples/|scripts/(smoke_image\.py|measure_image_tools\.py|print_locked_image\.py|pull_locked_image\.py|package_level_sbom\.py|trivy_report_utils\.py)|\.github/workflows/publish-sim-images\.yml|pyproject\.toml$|uv\.lock$|\.dockerignore$|\.trivyignore$|\.python-version$|README\.md$|LICENSE$)' "$RUNNER_TEMP/relevant-files"; then
             echo "sim-tools=true" >> "$GITHUB_OUTPUT"
           else
             echo "sim-tools=false" >> "$GITHUB_OUTPUT"
@@ -255,3 +253,26 @@ jobs:
           fi
           "${args[@]}" .
       - run: uv run python scripts/smoke_image.py --image sim-tools:ci
+
+  release-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.14"
+          cache-suffix: release-policy
+      - name: Sync dependencies
+        run: uv sync --locked
+      - name: Check release policy
+        run: |
+          shellcheck scripts/validate_release.sh
+          uv run pytest tests/test_release_policy.py -q

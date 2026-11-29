@@ -37,10 +37,10 @@ Python `3.14` environment.
 `image-digests.json` reserves entries for published image references. Local
 build tags are not published digests and must not be recorded as such.
 
-The `Publish sim images` workflow builds and publishes only `sim-tools`. Its
-digest lock is generated after the published image passes the smoke check;
-`plugins/sim/tools-image.json` and the `sim_tools` lock entry are written by
-that workflow. `sim_tools_em` remains reserved with a null digest because its
+The `Publish sim images` workflow builds and publishes only `sim-tools`.
+`plugins/sim/tools-image.json` and the `sim_tools` lock entry remain checked
+in for development; publishing a candidate does not rewrite them.
+`sim_tools_em` remains reserved with a null digest because its
 optional image requires the separate openEMS/CSXCAD source build and is not
 published by this workflow.
 The published `sim-tools` digest carries a GitHub provenance attestation;
@@ -49,6 +49,6 @@ the attestation URL is stored in both locks and verified by
 [ADR-0007](../docs/adr/ADR-0007-attest-published-tools-images.md).
 
 `scripts/measure_image_tools.py` records the commands and versions for Python,
-uv, ngspice, CalculiX, and the installed `sim` package in the digest lock.
+uv, ngspice, CalculiX, and the installed `sim` package.
 The repository launcher reads the plugin pin first and then the repository
-lock. Do not copy a local image digest into either generated file.
+lock for development. Do not copy a local image digest into either file.

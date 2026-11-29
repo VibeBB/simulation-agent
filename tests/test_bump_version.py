@@ -113,6 +113,14 @@ def test_set_version(tmp_path: Path) -> None:
     assert _versions(root) == ["2.5.0"] * len(FILES)
 
 
+def test_set_rejects_leading_zero(tmp_path: Path) -> None:
+    root = _make_repo(tmp_path)
+    proc = _run("--set", "1.02.0", "--root", str(root))
+    assert proc.returncode == 1
+    assert "is not X.Y.Z" in proc.stderr
+    assert _versions(root) == ["0.1.0"] * len(FILES)
+
+
 def test_set_rejects_lower(tmp_path: Path) -> None:
     root = _make_repo(tmp_path)
     proc = _run("--set", "0.1.0", "--root", str(root))

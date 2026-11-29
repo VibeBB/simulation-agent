@@ -16,7 +16,13 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, TypedDict, cast
+from typing import Any, NotRequired, TypedDict, cast
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import sim_release_image  # noqa: E402
 
 MODULES = {"mcp_server": "sim.mcp_server"}
 CONTAINER_SRC = "/plugin-src"
@@ -40,6 +46,7 @@ PASSTHROUGH_ENV = {
 
 
 class ImagePin(TypedDict):
+    release_verified: NotRequired[bool]
     ref: str
     image: str | None
     digest: str | None
@@ -92,6 +99,25 @@ def _image_pin(plugin_root: Path) -> ImagePin | None:
     env_ref = os.environ.get("SIM_TOOLS_IMAGE")
     if env_ref:
         return {"ref": env_ref, "image": None, "digest": None, "attestation": None}
+    plugin_json = plugin_root / ".plugin/plugin.json"
+    repo_root = plugin_root.parent.parent
+    development = (repo_root / ".git").exists() and (
+        repo_root / "docker/sim-tools.Dockerfile"
+    ).is_file()
+    if plugin_json.is_file():
+        image = (
+            sim_release_image.resolve_checkout(plugin_json, repo_root)
+            if development
+            else sim_release_image.resolve_if_released(plugin_json)
+        )
+        if image is not None:
+            return {
+                "ref": f"{sim_release_image.IMAGE}@{image.digest}",
+                "image": sim_release_image.IMAGE,
+                "digest": image.digest,
+                "attestation": None,
+                "release_verified": True,
+            }
     paths = [
         plugin_root / "tools-image.json",
         plugin_root.parent.parent / "docker" / "image-digests.json",
@@ -182,6 +208,8 @@ def _run_timed(
 
 
 def _verify_attestation(pin: ImagePin, *, override: bool) -> None:
+    if pin.get("release_verified", False):
+        return
     mode = _attestation_mode()
     if mode == "off":
         return
@@ -367,12 +395,25 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
     docker = shutil.which("docker")
-    pin = _image_pin(plugin_root)
+    try:
+        pin = _image_pin(plugin_root) if docker is not None else None
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        message = f"cannot verify release image metadata: {exc}"
+        if "--warn" in args:
+            print(json.dumps({"verdict": "unknown", "warning": message}))
+            return 0
+        print(f"sim_launcher: {message}", file=sys.stderr)
+        return 1
     image = pin["ref"] if pin is not None else None
     override = bool(os.environ.get("SIM_TOOLS_IMAGE"))
     if args[0] == "prewarm":
         if pin is None:
-            message = "no simulation tools image is configured"
+            if docker is None:
+                message = "docker is not on PATH; install Docker"
+                if _inside_conversation_container():
+                    message += _CONVERSATION_CONTAINER_HINT
+            else:
+                message = "no simulation tools image is configured"
             if "--warn" in args:
                 print(json.dumps({"verdict": "unknown", "warning": message}))
                 return 0
@@ -399,8 +440,9 @@ def main(argv: list[str] | None = None) -> int:
             detail = "docker is not on PATH; install Docker"
             if _inside_conversation_container():
                 detail += _CONVERSATION_CONTAINER_HINT
+            detail += "; configure SIM_TOOLS_IMAGE only if a tools image is still needed"
             missing.append(detail)
-        if image is None:
+        if docker is not None and image is None:
             missing.append(
                 "no image resolved from the sim image lock; run sim_launcher.py prewarm "
                 "or set SIM_TOOLS_IMAGE"

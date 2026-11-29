@@ -44,9 +44,8 @@ manual dispatch are listed in
 
 ## Release
 
-`release.yml` (with a `dry_run` rehearsal input) drives
-`scripts/release_bump.sh` for version arithmetic and tagging.
-`publish-sim-images.yml` builds and publishes `sim-tools` (dry-run
-supported), and digest-lock PRs are cut by
-`scripts/publish_image_pin_pr.sh`. See [operations.md](operations.md)
-for the full machinery.
+Update the version files in a pull request using `scripts/bump_version.py`.
+After it merges, a maintainer creates the matching unsigned version tag.
+`publish-sim-images.yml` builds and gates image candidates and supports a
+local-image rehearsal. The protected release job signs the selected digest.
+See [operations.md](operations.md) for the release procedure.

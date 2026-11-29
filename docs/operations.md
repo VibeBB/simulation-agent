@@ -1,5 +1,71 @@
 # Operations
 
+## Release process
+
+Set up the `production` environment with at least one required reviewer,
+administrator bypass disabled, and exactly one deployment policy: tag
+`v*` (no branch policies).
+
+1. Check that `git ls-remote --exit-code --tags origin refs/tags/vX.Y.Z` returns
+   status 2 (no matching tag), then merge the version update through a PR.
+2. Wait for the main-branch publisher to pass all image gates and attest the
+   candidate. Push an unsigned `vX.Y.Z` tag on the verified main commit.
+3. After CI and installation smoke pass, approve the `production` deployment.
+   Publication rechecks the policy and the exact digest, refuses an existing
+   Release (including a draft), and never creates or moves the Git tag.
+4. Install from that Git tag as before. The launcher needs a recent GitHub CLI
+   (`gh`) and network access to verify the per-version Release metadata and
+   resolve the immutable `sim-tools` digest. The development lock is not a
+   fallback for tags that require versioned metadata.
+
+Default-branch installs, exact tag checkouts awaiting publication, and
+legacy releases can use the checked-in lock
+when both assets are absent and the version tag either lacks the verifier
+or has no public Release yet. Once a public Release exists for a tag
+containing the verifier, both assets are required. An exact tag checkout
+also requires the signed source commit to match its local HEAD. A partial upload,
+malformed metadata, failed signature, or network error stops execution
+rather than falling back. Neither path resolves a mutable `:latest` tag.
+
+Run the plugin launcher's `prewarm` command with Docker, network access, and
+a GitHub CLI that provides `gh attestation trusted-root`. It verifies the Release
+assets and pulls the immutable digest. Later commands can verify the cached
+signed assets with the cached GitHub trust roots and use the local image offline.
+Keep `gh` installed. To fetch and verify fresh metadata, remove the version's
+archive under `~/.cache/vibebb/verified-releases/VibeBB/simulation-agent/` and run `prewarm` online. A bad cache fails closed.
+
+The release job publishes the immutable version tag and signed GitHub Release.
+A separate protected job verifies the public metadata before moving `:latest`.
+If verification or promotion fails, use **Re-run failed jobs** on that run
+(or rerun **Verify published Release and promote latest** only). Approve its
+`production` deployment if prompted. Do not rerun successful publication:
+it refuses to modify the existing Release. A retry will not move `:latest`
+back to an older tag once GitHub designates a newer Release as latest.
+
+With a recent `gh` and a local checkout of the published tag, you can also
+diagnose verification without changing GitHub or GHCR:
+
+```bash
+PYTHONPATH=plugins/sim/scripts python3 - <<'PY'
+import subprocess
+from pathlib import Path
+
+from sim_release_image import IMAGE, resolve
+
+metadata = resolve(Path("plugins/sim/.plugin/plugin.json"))
+commit = subprocess.check_output(
+    ["git", "rev-parse", "HEAD"], encoding="utf-8"
+).strip()
+if metadata.commit != commit:
+    raise SystemExit("published metadata does not match the checked-out tag")
+print(f"{IMAGE}@{metadata.digest}")
+PY
+```
+
+Compare the printed digest with the candidate recorded by the release job.
+If verification still fails or the digest differs, leave that Release
+untouched and publish a fix on a new version tag.
+
 ## SBOM attestations
 
 `publish-sim-images.yml` generates and attests a package-level SPDX-2.3 SBOM
@@ -277,10 +343,6 @@ Every job in every workflow uses `step-security/harden-runner` in audit-only mod
 
 See [simulation-agent SDK v1.54.0 feature evaluation](research/sdk-v1.54.0-feature-evaluation.md).
 
-## Digest-lock PR verification
-
-The publisher dispatches `ci.yml` and `workflow-lint.yml` on the lock branch, then polls the authoritative required-check set for up to 15 minutes. Non-required failures do not block publishing; a concluded required-check failure or a PR closed without merge fails the job. A PR merged externally triggers the existing post-merge main workflows without waiting for their results. If required checks remain pending at the deadline, the publisher arms squash auto-merge with branch deletion and exits successfully so branch protection can complete the merge.
-
 SPDX generation prefers the GHCR registry source, writes temporary data under
 the runner's temporary directory, and disables file metadata. The publisher
 removes file entries and relationships involving files to produce the
@@ -314,28 +376,13 @@ the pre-merge path. Two post-merge failures (the imagetools positional-arg
 bug and the pin-PR required-checks failure) shipped through green PR CI for
 exactly this reason.
 
-Main-only / dispatch-only behavior lives in:
-
-- `publish-sim-images.yml`: everything (push-triggered) — build+push,
-  `Promote :latest`, attestation `push-to-registry`, the digest-lock write
-  and the pin-PR merge loop in `scripts/publish_image_pin_pr.sh`.
-- `digest-lock-sweep.yml`: bot-PR merge and post-merge dispatch.
-- `release.yml`: dispatch-only; the entire bump → verify → tag → release
-  path. The bump-version state machine is script-backed
-  (`scripts/release_bump.sh`) and covered by `tests/test_release_bump.py`;
-  a `dry_run=true` dispatch rehearses version arithmetic and tag checks
-  against HEAD without committing, pushing, tagging, or releasing.
-- `publish-sim-images.yml` `dry_run` dispatch input: the whole pipeline
-  runs locally (Trivy gate, SBOM chain, measurement, smoke) against the
-  daemon-local image — no registry push, `:latest` promotion, attestations,
-  SARIF upload, digest-lock PR, or post-merge dispatches.
-- `container-audit.yml` / `check-dependency-updates.yml`: scheduled
-  triggers, registry pulls, and report-issue transitions.
-
-Rule: after merging a change that touches any of the above, dispatch the
-affected workflow once (`gh workflow run`) and verify the touched step in
-its run log — do not wait for the next scheduled run or real publish to
-discover a defect.
+- `publish-sim-images.yml`: dispatch with `dry_run=true` to exercise
+  image gates locally; verify main-only push and attestation in the next
+  successful publisher run before creating a tag.
+- `locked-image-check.yml` and `container-audit.yml`: after merging
+  changes to these checks, dispatch the affected workflow and inspect its log.
+- `release.yml`: not dispatchable. Run the release-policy tests before
+  merging and verify the next authorized tag run; do not create a test tag.
 
 ## Python canary promotion policy
 
@@ -363,20 +410,6 @@ failure — the leg does not silently revert to advisory.
 ## Settings-level posture (recorded decisions)
 
 Configure the following in repository Settings rather than in workflows:
-
-- Require code-owner review in the `main` ruleset. A PR that changes paths
-  covered by `.github/CODEOWNERS` (including `/.github/`,
-  `/scripts/release_bump.sh`, and `/scripts/publish_image_pin_pr.sh`) waits
-  for manual approval from `@uist1idrju3i`. This applies to bot digest-lock
-  and version-bump PRs when they change an owned path. Auto-merge waits
-  for required checks and any required review. The owner's ruleset bypass
-  applies only to pull requests; bots have no bypass.
-- The Dependency graph must stay enabled for `dependency-review.yml` to
-  evaluate pull requests.
-- `release.yml` is dispatch-only; run it once with `dry_run=true` before the
-  first real release to rehearse bump, verify, and install-smoke without
-  creating a GitHub release. The same applies to
-  `publish-sim-images.yml`'s `dry_run=true` input before a real publish.
 
 ## Dependency update sweep procedure
 
