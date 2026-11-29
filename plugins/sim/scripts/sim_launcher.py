@@ -104,8 +104,12 @@ def _image_pin(plugin_root: Path) -> ImagePin | None:
     development = (repo_root / ".git").exists() and (
         repo_root / "docker/sim-tools.Dockerfile"
     ).is_file()
-    if plugin_json.is_file() and not development:
-        image = sim_release_image.resolve_if_released(plugin_json)
+    if plugin_json.is_file():
+        image = (
+            sim_release_image.resolve_checkout(plugin_json, repo_root)
+            if development
+            else sim_release_image.resolve_if_released(plugin_json)
+        )
         if image is not None:
             return {
                 "ref": f"{sim_release_image.IMAGE}@{image.digest}",
