@@ -207,7 +207,6 @@ jobs:
               # share the DB with other legs and corrupt db/metadata.json
               # on concurrent writes.
               cache-dir: ${{ runner.temp }}/trivy-tools-json
-              version: v0.76.2
               scanners: vuln,secret,misconfig,license
               exit-code: '0'
               format: json
