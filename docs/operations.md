@@ -2,6 +2,10 @@
 
 ## Release process
 
+Set up the `production` environment with at least one required reviewer,
+administrator bypass disabled, and exactly one deployment policy: tag
+`v*` (no branch policies).
+
 1. Check that `git ls-remote --exit-code --tags origin refs/tags/vX.Y.Z` returns
    status 2 (no matching tag), then merge the version update through a PR.
 2. Wait for the main-branch publisher to pass all image gates and attest the
@@ -356,12 +360,13 @@ the pre-merge path. Two post-merge failures (the imagetools positional-arg
 bug and the pin-PR required-checks failure) shipped through green PR CI for
 exactly this reason.
 
-Main-only / dispatch-only behavior lives in:
-
-Rule: after merging a change that touches any of the above, dispatch the
-affected workflow once (`gh workflow run`) and verify the touched step in
-its run log — do not wait for the next scheduled run or real publish to
-discover a defect.
+- `publish-sim-images.yml`: dispatch with `dry_run=true` to exercise
+  image gates locally; verify main-only push and attestation in the next
+  successful publisher run before creating a tag.
+- `locked-image-check.yml` and `container-audit.yml`: after merging
+  changes to these checks, dispatch the affected workflow and inspect its log.
+- `release.yml`: not dispatchable. Run the release-policy tests before
+  merging and verify the next authorized tag run; do not create a test tag.
 
 ## Python canary promotion policy
 
