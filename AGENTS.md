@@ -96,9 +96,8 @@ attested SBOM is package-level SPDX 2.3; file entries and relationships
 involving files are omitted to stay below 16 MiB. The full Syft SBOM is
 attached to the workflow run as a 90-day artifact.
 
-Steps that only run on main or dispatch are listed in
-`docs/operations.md` under "Main-only verification boundary"; after merging
-a workflow change that touches them, dispatch the affected workflow once
-and verify the step in its run log.
+Steps that cannot run on PRs are listed in
+`docs/operations.md` under "Main-only verification boundary"; follow the
+verification procedure there for the affected trigger.
 
 Release from a human-created stable tag after the version PR is merged. The publisher attests SHA-tagged candidates after their gates pass; only the approved production release promotes the confirmed digest. Installed plugins verify per-version metadata and development checkouts use existing locks.
