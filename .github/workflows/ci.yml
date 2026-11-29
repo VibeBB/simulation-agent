@@ -57,7 +57,7 @@ jobs:
             "$RUNNER_TEMP/changed-files" > "$RUNNER_TEMP/relevant-files" || true
           # Keep this glob in sync with the publish workflow's paths: list
           # (tests/test_workflow_paths.py asserts the coverage).
-          if grep -Eq '^(docker/|src/|plugins/sim/|examples/|scripts/(smoke_image\.py|measure_image_tools\.py|print_locked_image\.py|pull_locked_image\.py|package_level_sbom\.py)|\.github/workflows/publish-sim-images\.yml|pyproject\.toml$|uv\.lock$|\.dockerignore$|\.trivyignore$|\.python-version$|README\.md$|LICENSE$)' "$RUNNER_TEMP/relevant-files"; then
+          if grep -Eq '^(docker/|src/|plugins/sim/|examples/|scripts/(smoke_image\.py|measure_image_tools\.py|print_locked_image\.py|pull_locked_image\.py|package_level_sbom\.py|trivy_report_utils\.py)|\.github/workflows/publish-sim-images\.yml|pyproject\.toml$|uv\.lock$|\.dockerignore$|\.trivyignore$|\.python-version$|README\.md$|LICENSE$)' "$RUNNER_TEMP/relevant-files"; then
             echo "sim-tools=true" >> "$GITHUB_OUTPUT"
           else
             echo "sim-tools=false" >> "$GITHUB_OUTPUT"
