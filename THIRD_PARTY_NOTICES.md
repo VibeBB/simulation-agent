@@ -22,7 +22,7 @@ solvers).
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=2` via `uv.lock` | MIT | MCP server |
 | jsonschema | `>=4` via `uv.lock` | MIT | MCP tool-input validation |
-| openhands-sdk / openhands-tools | `1.63.1` (sdk-check group) | MIT | Plugin-load verification |
+| openhands-sdk / openhands-tools | `1.64.1` (sdk-check group) | MIT | Plugin-load verification |
 | coverage | `7.16.2` (dev group) | Apache-2.0 | Test coverage measurement |
 | pytest-cov | `7.1.0` (dev group) | MIT | Pytest coverage integration |
 
@@ -45,3 +45,10 @@ sources for Ubuntu packages are available from the Ubuntu archive
 snapshot package pages) and provenance is recorded in
 `/usr/share/doc/solvers/SOURCE`; the openEMS build records its pinned
 commit in the Dockerfile (`OPENEMS_COMMIT`).
+
+## Workflow security lint tools
+
+- zizmor 1.33.1: MIT; downloaded as the pinned PyPI wheel by workflow lint and
+  run unmodified against `.github/workflows`.
+- actionlint 1.7.12: MIT; downloaded as the pinned release tarball by workflow
+  lint and run unmodified against `.github/workflows`.
