@@ -18,6 +18,7 @@ INPUTS = (
     "docker/**",
     ".dockerignore",
     ".trivyignore",
+    "scripts/trivy_report_utils.py",
     ".python-version",
     "README.md",
     "LICENSE",

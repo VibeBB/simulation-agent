@@ -194,6 +194,7 @@ def test_candidate_inputs_match_both_publisher_filters() -> None:
     for paths in filters:
         assert set(re.findall(r'- "([^"]+)"', paths)) == inputs
     assert ".trivyignore" in inputs
+    assert {"scripts/trivy_report_utils.py"} <= inputs
 
 
 def test_candidate_attestation_is_after_gates_and_release_is_tag_only() -> None:
