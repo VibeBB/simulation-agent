@@ -457,3 +457,9 @@ deferral until the emsdk stage rebases. Plugin root candidate order was
 corrected so `SIM_PLUGIN_ROOT` wins over the generic `PLUGIN_ROOT`, and
 the `server` assignment in `mcp_server.py` was moved ahead of the
 `__main__` guard so `python -m sim.mcp_server` resolves it.
+
+- 2026-11-29: Dependency sweep. sdk/tools `==1.63.1` -> `==1.64.1`, uv `==0.13.9`
+  -> `==0.13.10`, zizmor `1.32.0` -> `1.33.1`, codeql-action v4.39.5,
+  anchore/sbom-action v0.24.4 where used. Repo-specific updates: packaging 26.3 -> 26.4.
+  Full changelog review:
+  [SDK v1.64.1 feature evaluation](research/sdk-v1.64.1-feature-evaluation.md).
