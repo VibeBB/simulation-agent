@@ -26,4 +26,5 @@ or file an issue.
 - [test-coverage.md](test-coverage.md) — C0/C1/C2/MCC/MC/DC and boundary coverage, floors, test-design techniques
 - [improvement-notes.md](improvement-notes.md) — running improvement list
 - [adr/](adr/) — design decisions
+- [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [research/](research/) — solver selection research (historical, unchanged)

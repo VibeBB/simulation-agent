@@ -22,8 +22,8 @@ solvers).
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=2` via `uv.lock` | MIT | MCP server |
 | jsonschema | `>=4` via `uv.lock` | MIT | MCP tool-input validation |
-| openhands-sdk / openhands-tools | `1.64.1` (sdk-check group) | MIT | Plugin-load verification |
-| coverage | `7.16.2` (dev group) | Apache-2.0 | Test coverage measurement |
+| openhands-sdk / openhands-tools | `1.65.0` (sdk-check group) | MIT | Plugin-load verification |
+| coverage | `7.18.0` (dev group) | Apache-2.0 | Test coverage measurement |
 | pytest-cov | `7.1.0` (dev group) | MIT | Pytest coverage integration |
 
 Ubuntu package versions above are those measured in the 2026-10-04 image
