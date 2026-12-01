@@ -32,6 +32,32 @@ def test_generated_outputs_are_protected(tmp_path: Path) -> None:
     assert "cannot be edited directly" in result.stderr
 
 
+def test_sister_plugin_outputs_under_out_are_allowed(tmp_path: Path) -> None:
+    for path in (
+        "out/beacon/ux-report.json",
+        "out/beacon/beacon.cmf.md",
+        "out/circuit/board.kicad_sch",
+    ):
+        result = _hook(
+            "plugins/sim/hooks/scripts/protect_generated.py",
+            {
+                "working_dir": str(tmp_path),
+                "tool_name": "file_editor",
+                "tool_input": {"path": path},
+            },
+        )
+        assert result.returncode == 0, path
+    protected = _hook(
+        "plugins/sim/hooks/scripts/protect_generated.py",
+        {
+            "working_dir": str(tmp_path),
+            "tool_name": "file_editor",
+            "tool_input": {"path": "out/circuit/sim-report.json"},
+        },
+    )
+    assert protected.returncode == 2
+
+
 def test_generated_output_symlink_is_protected(tmp_path: Path) -> None:
     outside = tmp_path / "outside"
     outside.mkdir()

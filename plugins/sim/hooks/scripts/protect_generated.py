@@ -11,6 +11,43 @@ from pathlib import Path
 from typing import Any, cast
 
 WRITE_COMMANDS = {"tee", "rm", "mv", "cp", "install", "truncate"}
+SISTER_ARTIFACT_NAMES = frozenset(
+    {
+        "ux-report.json",
+        "ux-report.md",
+        "prodeng-report.json",
+        "prodeng-report.md",
+        "dash-manifest.json",
+        "design-report.json",
+        "design-report.md",
+    }
+)
+SISTER_ARTIFACT_SUFFIXES = (
+    ".cmf.md",
+    ".puml",
+    ".mmd",
+    ".scxml",
+    ".xstate.json",
+    ".odi.csv",
+    ".stories.json",
+    ".dash-report.json",
+    ".dash-report.md",
+    ".dash-protocol.h",
+    ".dash-protocol.json",
+    ".drawio",
+    ".drawio.svg",
+    ".drawio_lint.json",
+    ".kicad_sch",
+    ".kicad_pcb",
+    ".kicad_pro",
+    ".kicad_sym",
+    ".kicad_mod",
+)
+
+
+def _is_sister_out_path(path: Path) -> bool:
+    name = path.name.lower()
+    return name in SISTER_ARTIFACT_NAMES or name.endswith(SISTER_ARTIFACT_SUFFIXES)
 
 
 def _is_protected(value: str, root: Path) -> bool:
@@ -21,7 +58,7 @@ def _is_protected(value: str, root: Path) -> bool:
         lexical = candidate.absolute().relative_to(root.resolve())
     except (OSError, ValueError):
         return False
-    if lexical.parts and lexical.parts[0] == "out":
+    if lexical.parts and lexical.parts[0] == "out" and not _is_sister_out_path(lexical):
         return True
     if lexical.name.endswith(".sim-response.json"):
         return True
@@ -38,7 +75,7 @@ def _is_protected(value: str, root: Path) -> bool:
     except (OSError, ValueError):
         return False
     return (
-        bool(relative.parts and relative.parts[0] == "out")
+        bool(relative.parts and relative.parts[0] == "out" and not _is_sister_out_path(relative))
         or relative.name.endswith(".sim-response.json")
         or (
             relative.name.endswith(".ux-response.json")
