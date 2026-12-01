@@ -19,6 +19,7 @@ solvers).
 | openEMS + CSXCAD | commit `e4cd01508b0ba40a4fbc2b4278e3ef3c43184095` | GPL-3.0 | Optional FDTD EM field solver |
 | KiCad-rfsim | commit `5143601169b81980f046620fad4b1c74815c586a` | GPL-3.0 | Optional RF/microstrip modelling |
 | undici | 6.29.1 (in-place swap of the emsdk-bundled npm copy, `UNDICI_VERSION`/`UNDICI_SHA256`) | MIT | Patched-out npm vulnerability payload |
+| cross-spawn | 7.1.0 (in-place swap of the emsdk-bundled npm copy, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT | Patched-out npm vulnerability payload (CVE-2026-137199) |
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=2` via `uv.lock` | MIT | MCP server |
 | jsonschema | `>=4` via `uv.lock` | MIT | MCP tool-input validation |
