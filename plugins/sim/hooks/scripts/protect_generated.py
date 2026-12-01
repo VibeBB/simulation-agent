@@ -11,20 +11,6 @@ from pathlib import Path
 from typing import Any, cast
 
 WRITE_COMMANDS = {"tee", "rm", "mv", "cp", "install", "truncate"}
-SISTER_DOMAINS = frozenset(
-    {
-        "ux",
-        "circuit",
-        "mech",
-        "wire",
-        "fpga",
-        "firmware",
-        "dashboard",
-        "prodeng",
-        "doc",
-        "bard",
-    }
-)
 SISTER_ARTIFACT_NAMES = frozenset(
     {
         "ux-report.json",
@@ -51,15 +37,17 @@ SISTER_ARTIFACT_SUFFIXES = (
     ".drawio",
     ".drawio.svg",
     ".drawio_lint.json",
+    ".kicad_sch",
+    ".kicad_pcb",
+    ".kicad_pro",
+    ".kicad_sym",
+    ".kicad_mod",
 )
 
 
 def _is_sister_out_path(path: Path) -> bool:
-    parts = [part.lower() for part in path.parts]
     name = path.name.lower()
-    if name in SISTER_ARTIFACT_NAMES or name.endswith(SISTER_ARTIFACT_SUFFIXES):
-        return True
-    return len(parts) >= 2 and parts[0] == "out" and parts[1] in SISTER_DOMAINS
+    return name in SISTER_ARTIFACT_NAMES or name.endswith(SISTER_ARTIFACT_SUFFIXES)
 
 
 def _is_protected(value: str, root: Path) -> bool:

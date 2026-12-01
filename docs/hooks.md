@@ -29,7 +29,7 @@ and `sim_launcher.py`-backed `sim-doctor`.
 | session_start | ux-inbox-notice | `*` | lists pending SLP v2 requests + malformed count as `additionalContext` |
 | session_start | require-records | `*` | session-start VRP state check |
 | user_prompt_submit | intake-attachments | `*` | same intake pass per prompt |
-| pre_tool_use | protect-generated | `file_editor\|apply_patch\|terminal` | denies writes to `out/`, `*.sim-response.json`, `liaison/*.ux-response.json`; exit 2 = block |
+| pre_tool_use | protect-generated | `file_editor\|apply_patch\|terminal` | denies writes to `out/` (except explicit sister-plugin artifact names/suffixes), `*.sim-response.json`, `liaison/*.ux-response.json`; exit 2 = block |
 | pre_tool_use | safety-rail | `terminal` | blocks destructive commands |
 | stop | require-records | `*` | Stop gate: blocks when owed VRP records are missing/malformed |
 | stop | sim-report-status | `*` | appends a sim status line |
