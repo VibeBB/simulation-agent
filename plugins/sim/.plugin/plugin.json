@@ -1,6 +1,6 @@
 {
   "name": "sim",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Deterministic engineering simulation gates for OpenHands",
   "author": {
     "name": "VibeBB",

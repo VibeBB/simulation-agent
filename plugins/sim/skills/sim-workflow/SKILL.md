@@ -1,7 +1,7 @@
 ---
 name: sim-workflow
 description: Safe end-to-end workflow for deterministic simulation brief authoring and gates.
-version: 1.2.1
+version: 1.2.2
 license: BSD-3-Clause
 triggers:
   - simulation brief
