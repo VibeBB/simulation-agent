@@ -79,9 +79,9 @@ ARG CALCULIX_CCX_DEB_SHA256
 ARG UNDICI_VERSION=6.29.1
 # sha256 of https://registry.npmjs.org/undici/-/undici-6.29.1.tgz
 ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a04f
-# npm bundled with the emsdk stage's node 24.19.0 vendors cross-spawn 7.0.6
+# Emscripten tooling in the emsdk stage vendors cross-spawn 7.0.6
 # (CVE-2026-137199); patched in place below from a sha256-verified registry
-# tarball until the emsdk stage rebases onto a fixed npm.
+# tarball until the emsdk stage rebases onto a fixed version.
 ARG CROSS_SPAWN_VERSION=7.1.0
 # sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz
 ARG CROSS_SPAWN_SHA256=45f2ecc5c1000c8043132b2b69fede0148a67d90ff07ce3eac8da7c74c2d3aa2
@@ -151,16 +151,15 @@ RUN for npm_root in /opt/emsdk/node/*/lib/node_modules/npm/node_modules; do \
         --output /tmp/cross-spawn.tgz \
         "https://registry.npmjs.org/cross-spawn/-/cross-spawn-${CROSS_SPAWN_VERSION}.tgz" \
     && echo "${CROSS_SPAWN_SHA256}  /tmp/cross-spawn.tgz" | sha256sum --check \
-    && patched=0 \
+    && find /opt/emsdk -type d -name cross-spawn > /tmp/cross-spawn.list \
+    && test -s /tmp/cross-spawn.list \
     && while IFS= read -r target; do \
         rm -rf "${target}" \
         && mkdir -p "${target}" \
         && tar -xzf /tmp/cross-spawn.tgz -C "${target}" --strip-components=1 \
-        && grep -F "\"version\": \"${CROSS_SPAWN_VERSION}\"" "${target}/package.json" \
-        && patched=$((patched + 1)); \
-    done < <(find /opt/emsdk/node -type d -name cross-spawn) \
-    && test "${patched}" -gt 0 \
-    && rm -f /tmp/cross-spawn.tgz
+        && grep -F "\"version\": \"${CROSS_SPAWN_VERSION}\"" "${target}/package.json"; \
+    done < /tmp/cross-spawn.list \
+    && rm -f /tmp/cross-spawn.tgz /tmp/cross-spawn.list
 
 # Solvers (GPL; run as unmodified subprocesses) from the checksum-pinned
 # Debian sid .debs: the sid pins reach ngspice 47 and CalculiX 2.23 while
