@@ -342,6 +342,7 @@ def _docker_argv(docker: str, image: str, source: Path | None, argv: list[str]) 
         docker,
         "run",
         "--rm",
+        "--init",
         "-i",
         "--network",
         "none",

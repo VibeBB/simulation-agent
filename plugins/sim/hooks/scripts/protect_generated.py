@@ -11,6 +11,55 @@ from pathlib import Path
 from typing import Any, cast
 
 WRITE_COMMANDS = {"tee", "rm", "mv", "cp", "install", "truncate"}
+SISTER_DOMAINS = frozenset(
+    {
+        "ux",
+        "circuit",
+        "mech",
+        "wire",
+        "fpga",
+        "firmware",
+        "dashboard",
+        "prodeng",
+        "doc",
+        "bard",
+    }
+)
+SISTER_ARTIFACT_NAMES = frozenset(
+    {
+        "ux-report.json",
+        "ux-report.md",
+        "prodeng-report.json",
+        "prodeng-report.md",
+        "dash-manifest.json",
+        "design-report.json",
+        "design-report.md",
+    }
+)
+SISTER_ARTIFACT_SUFFIXES = (
+    ".cmf.md",
+    ".puml",
+    ".mmd",
+    ".scxml",
+    ".xstate.json",
+    ".odi.csv",
+    ".stories.json",
+    ".dash-report.json",
+    ".dash-report.md",
+    ".dash-protocol.h",
+    ".dash-protocol.json",
+    ".drawio",
+    ".drawio.svg",
+    ".drawio_lint.json",
+)
+
+
+def _is_sister_out_path(path: Path) -> bool:
+    parts = [part.lower() for part in path.parts]
+    name = path.name.lower()
+    if name in SISTER_ARTIFACT_NAMES or name.endswith(SISTER_ARTIFACT_SUFFIXES):
+        return True
+    return len(parts) >= 2 and parts[0] == "out" and parts[1] in SISTER_DOMAINS
 
 
 def _is_protected(value: str, root: Path) -> bool:
@@ -21,7 +70,7 @@ def _is_protected(value: str, root: Path) -> bool:
         lexical = candidate.absolute().relative_to(root.resolve())
     except (OSError, ValueError):
         return False
-    if lexical.parts and lexical.parts[0] == "out":
+    if lexical.parts and lexical.parts[0] == "out" and not _is_sister_out_path(lexical):
         return True
     if lexical.name.endswith(".sim-response.json"):
         return True
@@ -38,7 +87,7 @@ def _is_protected(value: str, root: Path) -> bool:
     except (OSError, ValueError):
         return False
     return (
-        bool(relative.parts and relative.parts[0] == "out")
+        bool(relative.parts and relative.parts[0] == "out" and not _is_sister_out_path(relative))
         or relative.name.endswith(".sim-response.json")
         or (
             relative.name.endswith(".ux-response.json")
