@@ -113,6 +113,40 @@ def test_vision_artifacts_are_protected_from_patch_and_terminal(tmp_path: Path) 
     assert terminal.returncode == 2
 
 
+def test_protects_standalone_imports_and_bundle_directories(tmp_path: Path) -> None:
+    bundle = tmp_path / "analysis"
+    bundle.mkdir()
+    imports = bundle / "imports.json"
+    imports.write_text(
+        '[{"system":"wire","path":"contract.json","sha256":"hash","extracted":{}}]',
+        encoding="utf-8",
+    )
+    hook = "plugins/sim/hooks/scripts/protect_generated.py"
+    assert (
+        _hook(
+            hook,
+            {
+                "working_dir": str(tmp_path),
+                "tool_name": "file_editor",
+                "tool_input": {"command": "str_replace", "path": str(imports)},
+            },
+        ).returncode
+        == 2
+    )
+    (bundle / "sim-report.json").write_text("{}", encoding="utf-8")
+    assert (
+        _hook(
+            hook,
+            {
+                "working_dir": str(tmp_path),
+                "tool_name": "terminal",
+                "tool_input": {"command": "printf ready && rm -r analysis"},
+            },
+        ).returncode
+        == 2
+    )
+
+
 def test_apply_patch_openhands_header_targets_vision_artifacts(tmp_path: Path) -> None:
     blocked = _hook(
         "plugins/sim/hooks/scripts/protect_generated.py",

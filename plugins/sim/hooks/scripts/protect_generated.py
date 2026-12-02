@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, cast
 
 WRITE_COMMANDS = {"tee", "rm", "mv", "cp", "install", "truncate"}
+COMMAND_SEPARATORS = {"|", "||", "&", "&&", ";", "(", ")"}
 SIM_ARTIFACT_NAMES = {"sim-report.json", "sim-report.md"}
 SIM_ARTIFACT_SUFFIXES = (".sim-response.json", ".sim-provenance.json")
 
@@ -40,6 +41,19 @@ def _owns_liaison_response(value: str, root: Path) -> bool:
 def _is_sim_artifact(path: Path, root: Path) -> bool:
     if path.name in SIM_ARTIFACT_NAMES or path.name.endswith(SIM_ARTIFACT_SUFFIXES):
         return True
+    if (path / "sim-report.json").is_file():
+        return True
+    if path.name == "imports.json" and path.is_file():
+        try:
+            entries: object = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        if isinstance(entries, list) and entries:
+            return all(
+                isinstance(entry, dict)
+                and {"system", "path", "sha256", "extracted"} <= entry.keys()
+                for entry in cast(list[object], entries)
+            )
     return any(
         (parent / "sim-report.json").is_file()
         for parent in path.parents
@@ -121,7 +135,9 @@ def _file_editor_target(payload: dict[str, Any], root: Path) -> bool:
     if not isinstance(command, str):
         return False
     try:
-        tokens = shlex.split(command)
+        lexer = shlex.shlex(command, posix=True, punctuation_chars="|&;()<>")
+        lexer.whitespace_split = True
+        tokens = list(lexer)
     except ValueError:
         return False
     if any(
@@ -129,12 +145,22 @@ def _file_editor_target(payload: dict[str, Any], root: Path) -> bool:
         for index, token in enumerate(tokens[:-1])
     ):
         return True
+    start = 0
+    for index, token in enumerate(tokens):
+        if token in COMMAND_SEPARATORS:
+            if _terminal_writes(tokens[start:index], root):
+                return True
+            start = index + 1
+    return _terminal_writes(tokens[start:], root)
+
+
+def _terminal_writes(tokens: list[str], root: Path) -> bool:
     if not tokens:
         return False
     command_name = Path(tokens[0]).name
     if command_name in {"cp", "install"} and len(tokens) > 1:
         return _is_protected(tokens[-1], root)
-    if command_name in {"tee", "rm", "mv"} or (
+    if command_name in WRITE_COMMANDS or (
         command_name == "sed" and any(token.startswith("-i") for token in tokens[1:])
     ):
         return any(_is_protected(token, root) for token in tokens[1:])
