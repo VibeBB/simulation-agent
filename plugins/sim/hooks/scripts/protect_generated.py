@@ -38,10 +38,17 @@ def _owns_liaison_response(value: str, root: Path) -> bool:
     return False
 
 
+def _is_sim_name(path: Path) -> bool:
+    return path.name in SIM_ARTIFACT_NAMES or path.name.endswith(SIM_ARTIFACT_SUFFIXES)
+
+
+def _has_sim_report(directory: Path) -> bool:
+    report = directory / "sim-report.json"
+    return not report.is_symlink() and report.is_file()
+
+
 def _is_sim_artifact(path: Path, root: Path) -> bool:
-    if path.name in SIM_ARTIFACT_NAMES or path.name.endswith(SIM_ARTIFACT_SUFFIXES):
-        return True
-    if (path / "sim-report.json").is_file():
+    if _is_sim_name(path) or _has_sim_report(path):
         return True
     if path.name == "imports.json" and path.is_file():
         try:
@@ -55,7 +62,7 @@ def _is_sim_artifact(path: Path, root: Path) -> bool:
                 for entry in cast(list[object], entries)
             )
     return any(
-        (parent / "sim-report.json").is_file()
+        _has_sim_report(parent)
         for parent in path.parents
         if parent == root or root in parent.parents
     )
@@ -69,13 +76,13 @@ def _is_protected(value: str, root: Path) -> bool:
         lexical = candidate.absolute().relative_to(root.resolve())
     except (OSError, ValueError):
         return False
-    if _is_sim_artifact(root / lexical, root) or _is_vision_artifact(lexical):
+    if _is_sim_name(lexical) or _is_vision_artifact(lexical):
         return True
     if _owns_liaison_response(str(lexical), root):
         return True
     try:
         relative = candidate.resolve().relative_to(root.resolve())
-    except (OSError, ValueError):
+    except (OSError, RuntimeError, ValueError):
         return False
     return (
         _is_sim_artifact(root / relative, root)
@@ -137,6 +144,7 @@ def _file_editor_target(payload: dict[str, Any], root: Path) -> bool:
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars="|&;()<>")
         lexer.whitespace_split = True
+        lexer.commenters = ""
         tokens = list(lexer)
     except ValueError:
         return False

@@ -147,6 +147,39 @@ def test_protects_standalone_imports_and_bundle_directories(tmp_path: Path) -> N
     )
 
 
+def test_sim_guard_does_not_classify_imports_outside_workspace(tmp_path: Path) -> None:
+    workspace = tmp_path / "project"
+    workspace.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "imports.json").write_text(
+        '[{"system":"wire","path":"contract.json","sha256":"hash","extracted":{}}]',
+        encoding="utf-8",
+    )
+    (workspace / "linked").symlink_to(outside, target_is_directory=True)
+    result = _hook(
+        "plugins/sim/hooks/scripts/protect_generated.py",
+        {
+            "working_dir": str(workspace),
+            "tool_name": "file_editor",
+            "tool_input": {"command": "str_replace", "path": "linked/imports.json"},
+        },
+    )
+    assert result.returncode == 0
+
+
+def test_sim_guard_protects_report_paths_with_hash(tmp_path: Path) -> None:
+    result = _hook(
+        "plugins/sim/hooks/scripts/protect_generated.py",
+        {
+            "working_dir": str(tmp_path),
+            "tool_name": "terminal",
+            "tool_input": {"command": "echo test > analysis#2/sim-report.json"},
+        },
+    )
+    assert result.returncode == 2
+
+
 def test_apply_patch_openhands_header_targets_vision_artifacts(tmp_path: Path) -> None:
     blocked = _hook(
         "plugins/sim/hooks/scripts/protect_generated.py",
