@@ -124,6 +124,36 @@ def test_respond_outside_brief_path_writes_needs_info(
         assert json.loads(capsys.readouterr().out)["status"] == "needs_info"
 
 
+def test_mcp_response_envelope_uses_selected_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    selected = tmp_path / "selected"
+    selected.mkdir()
+    request = selected / "request.sim-request.json"
+    request.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "from_system": "circuit",
+                "request_id": "SIM-LOCAL",
+                "kind": "thermal",
+                "brief_path": "missing.sim.json",
+                "question": "Check component temperature.",
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = _call_tool("sim_respond", {"request": request.name, "workspace": str(selected)})
+    assert not result.is_error
+    assert _mcp_payload(result)["status"] == "needs_info"
+    response = selected / "request.sim-response.json"
+    from sim._envelope import sidecar_path
+
+    envelope = json.loads(sidecar_path(response).read_text(encoding="utf-8"))
+    assert [item["path"] for item in envelope["sources"]] == [request.name]
+
+
 def test_mcp_writing_tools_are_not_annotated_read_only() -> None:
     specs = {item.name: item for item in tool_specs()}
     pdn_annotations = specs["sim_pdn"].annotations

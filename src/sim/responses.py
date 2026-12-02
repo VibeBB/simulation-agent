@@ -51,11 +51,14 @@ def write_response(
     brief_path: Path | None = None,
     decision_refs: list[str] | None = None,
     reasons: list[str] | None = None,
+    *,
+    root: Path | None = None,
 ) -> Path:
+    root = root or workspace_root()
     if decision_refs:
         from .records import valid_event_ids
 
-        valid = valid_event_ids(workspace_root())["decision"]
+        valid = valid_event_ids(root)["decision"]
         for ref in decision_refs:
             if ref not in valid:
                 raise ValueError(f"decision_ref {ref} is not a decisions.jsonl event_id")
@@ -83,7 +86,7 @@ def write_response(
     )
     sources = [p for p in (request_path, brief_path, report_path) if p is not None and p.is_file()]
     try:
-        write_envelope(output, "sim", sources, workspace_root())
+        write_envelope(output, "sim", sources, root)
     except ValueError:
         sidecar_path(output).unlink(missing_ok=True)
         output.unlink()

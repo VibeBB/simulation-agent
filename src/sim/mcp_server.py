@@ -420,6 +420,7 @@ def dispatch_tool(
                 request.request_id,
                 "needs_info",
                 reasons=[f"brief path is invalid: {exc}"],
+                root=root,
             )
             return {
                 "status": "needs_info",
@@ -432,6 +433,7 @@ def dispatch_tool(
                 request.request_id,
                 "needs_info",
                 reasons=["brief file is missing"],
+                root=root,
             )
             return {"status": "needs_info", "response": str(path)}
         try:
@@ -442,6 +444,7 @@ def dispatch_tool(
                 request.request_id,
                 "needs_info",
                 reasons=[f"brief is invalid: {exc}"],
+                root=root,
             )
             return {
                 "status": "needs_info",
@@ -454,6 +457,7 @@ def dispatch_tool(
                 request.request_id,
                 "needs_info",
                 reasons=[f"brief does not declare {request.kind}"],
+                root=root,
             )
             return {"status": "needs_info", "response": str(path)}
         out_dir = workspace_path(root / "out" / brief.name, root)
@@ -477,6 +481,7 @@ def dispatch_tool(
             brief_path,
             cast(list[str] | None, arguments.get("decision_refs")),
             [] if status != "needs_info" else ["analysis verdict is unknown"],
+            root=root,
         )
         return {"status": status, "verdict": verdict, "response": str(path)}
     raise ValueError(f"unknown tool {name!r}")
