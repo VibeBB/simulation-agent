@@ -234,3 +234,33 @@ def test_safety_rail_allows_canonical_safe_commands() -> None:
             {"tool_name": "terminal", "tool_input": {"command": command}},
         )
         assert result.returncode == 0, command
+
+
+def test_generated_guard_only_protects_own_liaison_and_allows_reads(tmp_path: Path) -> None:
+    liaison = tmp_path / "liaison"
+    liaison.mkdir()
+    for identifier, owner in (("sister", "prodeng"), ("own", "sim")):
+        (liaison / f"{identifier}.ux-request.json").write_text(
+            json.dumps({"target_agent": owner}), encoding="utf-8"
+        )
+    for path, edit_status in (
+        ("liaison/sister.ux-response.json", 0),
+        ("liaison/own.ux-response.json", 2),
+        ("liaison/notice.bard-song.json", 0),
+        ("observations/prodeng/decisions.jsonl", 0),
+    ):
+        for action, expected in (
+            ("view", 0),
+            ("read", 0),
+            ("undo_edit", 0),
+            ("str_replace", edit_status),
+        ):
+            payload: dict[str, object] = {
+                "working_dir": str(tmp_path),
+                "tool_name": "file_editor",
+                "tool_input": {"command": action, "path": path},
+            }
+            assert (
+                _hook("plugins/sim/hooks/scripts/protect_generated.py", payload).returncode
+                == expected
+            ), (path, action)

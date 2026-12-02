@@ -152,6 +152,19 @@ for _analysis in ANALYSES:
     )
 
 
+_UNSCOPED_TOOLS = {"sim_doctor", "sim_schema"}
+
+
+def _workspace(arguments: dict[str, object]) -> Path:
+    value = arguments.get("workspace")
+    if not isinstance(value, str) or not Path(value).is_absolute():
+        raise ValueError("workspace must be the absolute path of the conversation workspace")
+    root = workspace_path(value)
+    if not root.is_dir():
+        raise ValueError("workspace must be an existing directory")
+    return root
+
+
 def tool_specs() -> list[types.Tool]:
     schemas: dict[str, dict[str, object]] = {
         "sim_doctor": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -279,6 +292,14 @@ def tool_specs() -> list[types.Tool]:
             "required": ["brief"],
             "additionalProperties": False,
         }
+    for name, value in schemas.items():
+        if name not in _UNSCOPED_TOOLS:
+            properties = cast(dict[str, object], value["properties"])
+            properties["workspace"] = {
+                "type": "string",
+                "description": "Absolute path of the selected conversation workspace.",
+            }
+            value["required"] = [*cast(list[str], value.get("required", [])), "workspace"]
     return [
         types.Tool(
             name=name,
@@ -330,8 +351,10 @@ def _analysis_selection(arguments: dict[str, object]) -> set[str] | None:
     return selection or None
 
 
-def dispatch_tool(name: str, arguments: dict[str, object]) -> dict[str, object]:
-    root = workspace_root()
+def dispatch_tool(
+    name: str, arguments: dict[str, object], root: Path | None = None
+) -> dict[str, object]:
+    root = root or workspace_root()
     if name == "sim_doctor":
         return {**run_doctor()[0]}
     if name == "sim_schema":
@@ -536,14 +559,20 @@ async def call_tool(
             )
     is_error = False
     payload: dict[str, object]
+    root = workspace_root()
     try:
-        payload = dispatch_tool(name, arguments)
+        if spec is not None and name not in _UNSCOPED_TOOLS:
+            root = _workspace(arguments)
+            scoped = {key: value for key, value in arguments.items() if key != "workspace"}
+            payload = dispatch_tool(name, scoped, root)
+        else:
+            payload = dispatch_tool(name, arguments)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         payload = {"verdict": "fail", "detail": str(exc)}
         is_error = True
     images: list[types.ImageContent] = []
     if not is_error and name in IMAGE_TOOLS:
-        images, mismatches, omitted = _payload_images(payload, workspace_root())
+        images, mismatches, omitted = _payload_images(payload, root)
         if mismatches:
             payload["plot_hash_mismatches"] = mismatches
         if omitted:

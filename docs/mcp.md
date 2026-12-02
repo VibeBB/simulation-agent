@@ -6,6 +6,10 @@
 `MAX_PLOT_IMAGES` (8) sha256-verified `ImageContent` PNGs — the JSON notes
 `plot_hash_mismatches` and `plots_omitted` when that happens.
 
+Every tool except `sim_doctor` and `sim_schema` requires `workspace`, the
+absolute path of the selected conversation workspace within the tools mount.
+Relative file paths and default output directories are resolved in that workspace.
+
 | Tool | Inputs | Writes | Notes |
 | --- | --- | --- | --- |
 | `sim_doctor` | none | nothing | tool/solver availability report |

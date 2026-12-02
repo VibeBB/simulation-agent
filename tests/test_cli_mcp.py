@@ -161,13 +161,20 @@ def test_mcp_dispatch_exception_is_transport_error(monkeypatch: pytest.MonkeyPat
 
 @pytest.mark.parametrize("verdict", ["fail", "unknown"])
 def test_mcp_gate_verdicts_are_not_transport_errors(
-    monkeypatch: pytest.MonkeyPatch, verdict: str
+    monkeypatch: pytest.MonkeyPatch, verdict: str, tmp_path: Path
 ) -> None:
-    def gate_result(_name: str, _arguments: dict[str, object]) -> dict[str, object]:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    selected = tmp_path / "selected"
+    selected.mkdir()
+
+    def gate_result(_name: str, _arguments: dict[str, object], root: Path) -> dict[str, object]:
+        assert root == selected
+        assert _arguments == {"brief": "b.sim.json"}
         return {"verdict": verdict, "checks": []}
 
     monkeypatch.setattr(mcp_server, "dispatch_tool", gate_result)
-    result = _call_tool("sim_gates", {"brief": "b.sim.json"})
+    assert _call_tool("sim_gates", {"brief": "b.sim.json"}).is_error
+    result = _call_tool("sim_gates", {"brief": "b.sim.json", "workspace": str(selected)})
 
     assert result.is_error is False
     assert _mcp_payload(result)["verdict"] == verdict
