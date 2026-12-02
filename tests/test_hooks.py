@@ -113,6 +113,73 @@ def test_vision_artifacts_are_protected_from_patch_and_terminal(tmp_path: Path) 
     assert terminal.returncode == 2
 
 
+def test_protects_standalone_imports_and_bundle_directories(tmp_path: Path) -> None:
+    bundle = tmp_path / "analysis"
+    bundle.mkdir()
+    imports = bundle / "imports.json"
+    imports.write_text(
+        '[{"system":"wire","path":"contract.json","sha256":"hash","extracted":{}}]',
+        encoding="utf-8",
+    )
+    hook = "plugins/sim/hooks/scripts/protect_generated.py"
+    assert (
+        _hook(
+            hook,
+            {
+                "working_dir": str(tmp_path),
+                "tool_name": "file_editor",
+                "tool_input": {"command": "str_replace", "path": str(imports)},
+            },
+        ).returncode
+        == 2
+    )
+    (bundle / "sim-report.json").write_text("{}", encoding="utf-8")
+    assert (
+        _hook(
+            hook,
+            {
+                "working_dir": str(tmp_path),
+                "tool_name": "terminal",
+                "tool_input": {"command": "printf ready && rm -r analysis"},
+            },
+        ).returncode
+        == 2
+    )
+
+
+def test_sim_guard_does_not_classify_imports_outside_workspace(tmp_path: Path) -> None:
+    workspace = tmp_path / "project"
+    workspace.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "imports.json").write_text(
+        '[{"system":"wire","path":"contract.json","sha256":"hash","extracted":{}}]',
+        encoding="utf-8",
+    )
+    (workspace / "linked").symlink_to(outside, target_is_directory=True)
+    result = _hook(
+        "plugins/sim/hooks/scripts/protect_generated.py",
+        {
+            "working_dir": str(workspace),
+            "tool_name": "file_editor",
+            "tool_input": {"command": "str_replace", "path": "linked/imports.json"},
+        },
+    )
+    assert result.returncode == 0
+
+
+def test_sim_guard_protects_report_paths_with_hash(tmp_path: Path) -> None:
+    result = _hook(
+        "plugins/sim/hooks/scripts/protect_generated.py",
+        {
+            "working_dir": str(tmp_path),
+            "tool_name": "terminal",
+            "tool_input": {"command": "echo test > analysis#2/sim-report.json"},
+        },
+    )
+    assert result.returncode == 2
+
+
 def test_apply_patch_openhands_header_targets_vision_artifacts(tmp_path: Path) -> None:
     blocked = _hook(
         "plugins/sim/hooks/scripts/protect_generated.py",
@@ -234,3 +301,33 @@ def test_safety_rail_allows_canonical_safe_commands() -> None:
             {"tool_name": "terminal", "tool_input": {"command": command}},
         )
         assert result.returncode == 0, command
+
+
+def test_generated_guard_only_protects_own_liaison_and_allows_reads(tmp_path: Path) -> None:
+    liaison = tmp_path / "liaison"
+    liaison.mkdir()
+    for identifier, owner in (("sister", "prodeng"), ("own", "sim")):
+        (liaison / f"{identifier}.ux-request.json").write_text(
+            json.dumps({"target_agent": owner}), encoding="utf-8"
+        )
+    for path, edit_status in (
+        ("liaison/sister.ux-response.json", 0),
+        ("liaison/own.ux-response.json", 2),
+        ("liaison/notice.bard-song.json", 0),
+        ("observations/prodeng/decisions.jsonl", 0),
+    ):
+        for action, expected in (
+            ("view", 0),
+            ("read", 0),
+            ("undo_edit", 0),
+            ("str_replace", edit_status),
+        ):
+            payload: dict[str, object] = {
+                "working_dir": str(tmp_path),
+                "tool_name": "file_editor",
+                "tool_input": {"command": action, "path": path},
+            }
+            assert (
+                _hook("plugins/sim/hooks/scripts/protect_generated.py", payload).returncode
+                == expected
+            ), (path, action)

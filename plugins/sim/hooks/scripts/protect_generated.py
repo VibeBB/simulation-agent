@@ -11,43 +11,61 @@ from pathlib import Path
 from typing import Any, cast
 
 WRITE_COMMANDS = {"tee", "rm", "mv", "cp", "install", "truncate"}
-SISTER_ARTIFACT_NAMES = frozenset(
-    {
-        "ux-report.json",
-        "ux-report.md",
-        "prodeng-report.json",
-        "prodeng-report.md",
-        "dash-manifest.json",
-        "design-report.json",
-        "design-report.md",
-    }
-)
-SISTER_ARTIFACT_SUFFIXES = (
-    ".cmf.md",
-    ".puml",
-    ".mmd",
-    ".scxml",
-    ".xstate.json",
-    ".odi.csv",
-    ".stories.json",
-    ".dash-report.json",
-    ".dash-report.md",
-    ".dash-protocol.h",
-    ".dash-protocol.json",
-    ".drawio",
-    ".drawio.svg",
-    ".drawio_lint.json",
-    ".kicad_sch",
-    ".kicad_pcb",
-    ".kicad_pro",
-    ".kicad_sym",
-    ".kicad_mod",
-)
+COMMAND_SEPARATORS = {"|", "||", "&", "&&", ";", "(", ")"}
+SIM_ARTIFACT_NAMES = {"sim-report.json", "sim-report.md"}
+SIM_ARTIFACT_SUFFIXES = (".sim-response.json", ".sim-provenance.json")
 
 
-def _is_sister_out_path(path: Path) -> bool:
-    name = path.name.lower()
-    return name in SISTER_ARTIFACT_NAMES or name.endswith(SISTER_ARTIFACT_SUFFIXES)
+def _owns_liaison_response(value: str, root: Path) -> bool:
+    path = Path(value.replace("\\", "/"))
+    if path.parent.name != "liaison" or not path.name.endswith(".ux-response.json"):
+        return False
+    stem = path.name.removesuffix(".ux-response.json")
+    for candidate, field in (
+        (path.with_name(f"{stem}.ux-request.json"), "target_agent"),
+        (path, "responder"),
+    ):
+        try:
+            candidate = (root / candidate).resolve()
+            candidate.relative_to(root.resolve())
+            envelope: object = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, ValueError, RuntimeError):
+            continue
+        if isinstance(envelope, dict):
+            owner = cast(dict[str, object], envelope).get(field)
+            if isinstance(owner, str):
+                return owner == "sim"
+    return False
+
+
+def _is_sim_name(path: Path) -> bool:
+    return path.name in SIM_ARTIFACT_NAMES or path.name.endswith(SIM_ARTIFACT_SUFFIXES)
+
+
+def _has_sim_report(directory: Path) -> bool:
+    report = directory / "sim-report.json"
+    return not report.is_symlink() and report.is_file()
+
+
+def _is_sim_artifact(path: Path, root: Path) -> bool:
+    if _is_sim_name(path) or _has_sim_report(path):
+        return True
+    if path.name == "imports.json" and path.is_file():
+        try:
+            entries: object = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        if isinstance(entries, list) and entries:
+            return all(
+                isinstance(entry, dict)
+                and {"system", "path", "sha256", "extracted"} <= entry.keys()
+                for entry in cast(list[object], entries)
+            )
+    return any(
+        _has_sim_report(parent)
+        for parent in path.parents
+        if parent == root or root in parent.parents
+    )
 
 
 def _is_protected(value: str, root: Path) -> bool:
@@ -58,41 +76,22 @@ def _is_protected(value: str, root: Path) -> bool:
         lexical = candidate.absolute().relative_to(root.resolve())
     except (OSError, ValueError):
         return False
-    if lexical.parts and lexical.parts[0] == "out" and not _is_sister_out_path(lexical):
+    if _is_sim_name(lexical) or _is_vision_artifact(lexical):
         return True
-    if lexical.name.endswith(".sim-response.json"):
-        return True
-    if (
-        lexical.name.endswith(".ux-response.json")
-        and len(lexical.parts) == 2
-        and lexical.parts[0] == "liaison"
-    ):
-        return True
-    if _is_vision_artifact(lexical):
+    if _owns_liaison_response(str(lexical), root):
         return True
     try:
         relative = candidate.resolve().relative_to(root.resolve())
-    except (OSError, ValueError):
+    except (OSError, RuntimeError, ValueError):
         return False
     return (
-        bool(relative.parts and relative.parts[0] == "out" and not _is_sister_out_path(relative))
-        or relative.name.endswith(".sim-response.json")
-        or (
-            relative.name.endswith(".ux-response.json")
-            and len(relative.parts) == 2
-            and relative.parts[0] == "liaison"
-        )
+        _is_sim_artifact(root / relative, root)
+        or _owns_liaison_response(str(relative), root)
         or _is_vision_artifact(relative)
     )
 
 
 def _is_vision_artifact(path: Path) -> bool:
-    if (
-        len(path.parts) == 2
-        and path.parts[0] == "liaison"
-        and path.name.endswith(".bard-song.json")
-    ):
-        return True
     if path.parts == ("intake", "attachments", "manifest.jsonl"):
         return True
     if len(path.parts) >= 3 and path.parts[:2] == ("observations", "sim"):
@@ -117,7 +116,11 @@ def _file_editor_target(payload: dict[str, Any], root: Path) -> bool:
     if not isinstance(tool_input, dict):
         return False
     tool_input = cast(dict[str, Any], tool_input)
-    if payload.get("tool_name") in {"file_editor", "apply_patch"}:
+    tool_name = payload.get("tool_name")
+    action = tool_input.get("command") or tool_input.get("action")
+    if tool_name == "file_editor" and action in ("view", "read", "undo_edit"):
+        return False
+    if tool_name in {"file_editor", "apply_patch"}:
         for key in ("path", "file_path", "filename", "target"):
             value = tool_input.get(key)
             if isinstance(value, str) and _is_protected(value, root):
@@ -139,14 +142,36 @@ def _file_editor_target(payload: dict[str, Any], root: Path) -> bool:
     if not isinstance(command, str):
         return False
     try:
-        tokens = shlex.split(command)
+        lexer = shlex.shlex(command, posix=True, punctuation_chars="|&;()<>")
+        lexer.whitespace_split = True
+        lexer.commenters = ""
+        tokens = list(lexer)
     except ValueError:
         return False
     if any(
-        token in {">", ">>", "1>", "2>", "tee", "sed", "rm", "mv", "cp", "install"}
-        for token in tokens
+        token in {">", ">>", "1>", "2>"} and _is_protected(tokens[index + 1], root)
+        for index, token in enumerate(tokens[:-1])
     ):
-        return any(_is_protected(token, root) for token in tokens)
+        return True
+    start = 0
+    for index, token in enumerate(tokens):
+        if token in COMMAND_SEPARATORS:
+            if _terminal_writes(tokens[start:index], root):
+                return True
+            start = index + 1
+    return _terminal_writes(tokens[start:], root)
+
+
+def _terminal_writes(tokens: list[str], root: Path) -> bool:
+    if not tokens:
+        return False
+    command_name = Path(tokens[0]).name
+    if command_name in {"cp", "install"} and len(tokens) > 1:
+        return _is_protected(tokens[-1], root)
+    if command_name in WRITE_COMMANDS or (
+        command_name == "sed" and any(token.startswith("-i") for token in tokens[1:])
+    ):
+        return any(_is_protected(token, root) for token in tokens[1:])
     return False
 
 

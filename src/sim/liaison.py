@@ -27,7 +27,6 @@ RESPONDER = "sim"
 LIAISON_DIR = "liaison"
 _SLUG = r"^[a-z0-9][a-z0-9._-]{0,63}$"
 _SHA256 = r"^[0-9a-f]{64}$"
-_JOB_ID = re.compile(r"\b(?:UX-JOB|ux-job)-[A-Za-z0-9-]+\b")
 STAGES = (
     "requirements",
     "design",
@@ -70,7 +69,7 @@ class UXRequest(_Strict):
     ]
     risk: Literal["low", "high"]
     purpose: str = Field(min_length=10)
-    rationale: str = Field(min_length=20)
+    rationale: str = ""
     requested_changes: list[str] = Field(min_length=1)
     inputs: list[InputRef]
     expected_deliverables: list[str] = Field(min_length=1)
@@ -94,9 +93,9 @@ class UXRequest(_Strict):
         return value
 
     @model_validator(mode="after")
-    def _high_risk_cites_job(self) -> UXRequest:
-        if self.risk == "high" and _JOB_ID.search(self.rationale) is None:
-            raise ValueError("high-risk requests must cite a UX job id in the rationale")
+    def _high_risk_has_rationale(self) -> UXRequest:
+        if self.risk == "high" and not self.rationale.strip():
+            raise ValueError("high-risk requests require a non-blank rationale")
         return self
 
 
