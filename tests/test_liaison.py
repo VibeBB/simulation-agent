@@ -165,13 +165,13 @@ def test_load_request_rejects_id_mismatch(tmp_path: Path) -> None:
         load_request(path.parent / "different.ux-request.json")
 
 
-def test_high_risk_requires_job_id(tmp_path: Path) -> None:
+def test_high_risk_requires_nonblank_rationale(tmp_path: Path) -> None:
     path = _request(
         tmp_path,
         risk="high",
-        rationale="no job id anywhere in this rationale text",
+        rationale=" ",
     )
-    with pytest.raises(ValueError, match="UX job id"):
+    with pytest.raises(ValueError, match="non-blank rationale"):
         load_request(path)
     ok = _request(
         tmp_path,
@@ -180,6 +180,20 @@ def test_high_risk_requires_job_id(tmp_path: Path) -> None:
         rationale="tracks UX-JOB-thermal-1 for the enclosure",
     )
     assert load_request(ok).risk == "high"
+
+
+def test_ux_creator_request_can_be_answered(tmp_path: Path) -> None:
+    fixture = Path(__file__).with_name("fixtures") / "smart-kettle-sim.ux-request.json"
+    directory = tmp_path / "liaison"
+    directory.mkdir()
+    (directory / fixture.name).write_bytes(fixture.read_bytes())
+    request = load_request(directory / fixture.name)
+    assert "keep_warm" in request.rationale
+    ux_respond({"request": request.id, "status": "accepted"}, tmp_path)
+    assert (
+        json.loads(response_path(tmp_path, request.id).read_text(encoding="utf-8"))["status"]
+        == "accepted"
+    )
 
 
 def test_inbox_states_and_precedence(tmp_path: Path) -> None:

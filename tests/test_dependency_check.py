@@ -17,6 +17,7 @@ from scripts.check_dependency_updates import (
     _github_latest_tag,  # pyright: ignore[reportPrivateUsage]
     check_bundled_cross_spawn,
     check_bundled_undici,
+    check_bundled_ws,
     check_docker_args,
     check_docker_base_digest,
     check_docker_commits,
@@ -25,6 +26,7 @@ from scripts.check_dependency_updates import (
     check_github_actions,
     check_python_versions,
     check_workflow_downloads,
+    docker_arg_pins,
     docker_base_image,
     main,
     workflow_files,
@@ -63,8 +65,16 @@ def test_docker_dependency_surfaces_match_simulation_image():
     digest_status = check_docker_base_digest(ROOT)[0]
     assert digest_status.current.startswith("sha256:")
     assert digest_status.note.startswith("compare the immutable digest")
-    statuses = check_docker_args(ROOT, list_remote_tags=lambda _url: ["0.13.0"])
-    assert [(status.name, status.current) for status in statuses] == [("UV_VERSION", "0.13.10")]
+    statuses = check_docker_args(
+        ROOT,
+        list_remote_tags=lambda url: ["4.1.0", "4.2.0-rc"] if "mruby/mruby" in url else ["0.13.0"],
+    )
+    assert {status.name: status.current for status in statuses} == {
+        "UV_VERSION": "0.13.13",
+        "MRUBY_VERSION": docker_arg_pins(ROOT)["MRUBY_VERSION"],
+    }
+    mruby = next(status for status in statuses if status.name == "MRUBY_VERSION")
+    assert mruby.latest == "4.1.0"
 
 
 def test_docker_debs_track_debian_sid() -> None:
@@ -241,7 +251,7 @@ def test_workflow_downloads_cover_repo_pins() -> None:
     rows = {(s.name, s.current) for s in statuses}
     assert ("zizmor", "1.33.1") in rows
     assert ("rhysd/actionlint", "v1.7.12") in rows
-    assert ("aquasecurity/trivy", "0.76.2") in rows
+    assert ("aquasecurity/trivy", "0.77.0") in rows
 
 
 def test_uvx_statuses_deduplicated_on_name_and_pin(
@@ -418,6 +428,18 @@ def test_check_bundled_undici_reports_required_swap(tmp_path: Path):
     assert not bundled.outdated
     assert "still required" in bundled.note
     assert not by_name["undici"].outdated
+
+
+def test_check_bundled_ws_tracks_pin(tmp_path: Path):
+    (tmp_path / "docker").mkdir()
+    (tmp_path / "docker" / "tools.Dockerfile").write_text(
+        "FROM scratch\nARG WS_VERSION=8.22.0\n", encoding="utf-8"
+    )
+    [status] = check_bundled_ws(
+        tmp_path, fetch_json=lambda _url: {"versions": {"8.22.0": {}, "8.23.1": {}}}
+    )
+    assert (status.name, status.current, status.latest) == ("ws", "8.22.0", "8.23.1")
+    assert status.outdated
 
 
 def test_check_bundled_cross_spawn_tracks_pin(tmp_path: Path):

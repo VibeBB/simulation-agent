@@ -121,9 +121,9 @@ both into their own gate detail; neither changes a verdict.
 
 ## `liaison/*.ux-request.json` / `*.ux-response.json` — SLP v2
 
-`UXRequest` (schema_version 2, all fields required): `system` ux-creator,
-`id`, `target_agent`, `stage`, `risk` (high risk must cite a `UX-JOB-\d+`
-in `rationale`), `purpose`, `rationale`, `requested_changes[]`, `inputs[]`
+`UXRequest` (schema_version 2): `system` ux-creator,
+`id`, `target_agent`, `stage`, `risk`, `purpose`, `rationale`
+(non-blank for high risk), `requested_changes[]`, `inputs[]`
 (path+sha256), `expected_deliverables[]`, `acceptance[]`, `depends_on[]`,
 `created_at`. `UXResponse`: `request`, `responder`, `status`
 (`done|in_progress|needs_info|rejected`…), `reason`, `gate_verdicts[]`,

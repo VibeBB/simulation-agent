@@ -1,7 +1,7 @@
 ---
 name: sim-emc-esd
 description: EMC, ESD, high-speed, and decoupling rule checks.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - EMC
