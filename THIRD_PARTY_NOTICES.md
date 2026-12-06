@@ -14,12 +14,13 @@ solvers).
 | ngspice | Debian sid `ngspice_47+ds-1_amd64.deb`, sha256 `fe4e9efa5990cb233addd67cea8f7c919791302bd499613c5ecdb08c67a94a32` | BSD-3-Clause | SPICE analysis (`.meas` batch runs) |
 | mruby | 4.0.0 tarball, sha256-verified at build (`MRUBY_VERSION`/`MRUBY_SHA256`; provides `mrbc`) | MIT | mruby/c bytecode compiler |
 | mruby/c | master `2dec4802b09be1fc12f388d3c9267ffd9dc6c404` tarball, sha256-verified at build (`MRUBYC_REF`/`MRUBYC_SHA256`; release4.0.0 predates the emscripten HAL) | BSD-3-Clause | mruby/c WASM VM runtime |
-| Emscripten SDK | `emscripten/emsdk:7.0.1@sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b` | MIT / UIUC | WASM build of the mruby/c VM |
+| Emscripten SDK | `emscripten/emsdk:7.0.3@sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c797a3de04e5e09144a11` | MIT / UIUC | WASM build of the mruby/c VM |
 | CalculiX (`calculix-ccx`) | Debian sid `calculix-ccx_2.23-1_amd64.deb`, sha256 `709b2d994699168f2754bd16117d51cef3241e268a7dfab185b8f78c98bd02aa` | GPL-2.0 | FEM solver subprocess |
 | openEMS + CSXCAD | commit `e4cd01508b0ba40a4fbc2b4278e3ef3c43184095` | GPL-3.0 | Optional FDTD EM field solver |
 | KiCad-rfsim | commit `5143601169b81980f046620fad4b1c74815c586a` | GPL-3.0 | Optional RF/microstrip modelling |
-| undici | 6.29.1 (in-place swap of the emsdk-bundled npm copy, `UNDICI_VERSION`/`UNDICI_SHA256`) | MIT | Patched-out npm vulnerability payload |
-| cross-spawn | 7.1.0 (in-place swap of the emsdk-vendored copy, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT | Patched-out emsdk vulnerability payload (CVE-2026-137199) |
+| undici | 6.29.2 (in-place swap of the emsdk-bundled npm copy, `UNDICI_VERSION`/`UNDICI_SHA256`) | MIT | Patched-out npm vulnerability payload |
+| cross-spawn | 7.1.2 (in-place swap of the emsdk-vendored copy, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT | Patched-out emsdk vulnerability payload (CVE-2026-137199) |
+| ws | 8.23.1 (in-place swap of the emsdk-vendored copy, `WS_VERSION`/`WS_SHA256`) | MIT | Patches Emscripten's bundled runtime |
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=2` via `uv.lock` | MIT | MCP server |
 | jsonschema | `>=4` via `uv.lock` | MIT | MCP tool-input validation |

@@ -1,6 +1,6 @@
-ARG BASE_IMAGE=docker.io/library/ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
-ARG UV_VERSION=0.13.10
-ARG UV_DIGEST=sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+ARG BASE_IMAGE=docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+ARG UV_VERSION=0.13.13
+ARG UV_DIGEST=sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
 # ngspice and calculix-ccx track Debian unstable (sid) instead of the
 # resolute apt pins so the image ships the newest solver releases; the
 # .debs are fetched from the permanent snapshot.debian.org archive and
@@ -16,7 +16,7 @@ FROM ghcr.io/astral-sh/uv:${UV_VERSION}@${UV_DIGEST} AS uv
 
 # Emscripten SDK stage: the mruby/c WASM leg runs UX .rb sources through
 # the mruby/c VM under Node — the same toolchain dashboard-agent uses.
-FROM emscripten/emsdk:7.0.1@sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b AS emscripten
+FROM emscripten/emsdk:7.0.3@sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c797a3de04e5e09144a11 AS emscripten
 
 # mruby/mrubyc build stage: mrbc compiles UX .rb sources into bytecode
 # linked into the mruby/c WASM VM. Same pins as firmware-agent
@@ -76,15 +76,17 @@ ARG CALCULIX_CCX_DEB_SHA256
 # below from a sha256-verified registry tarball (latest npm 12.2.2 now
 # vendors the fix, but the pinned emsdk stage still bundles the old npm,
 # so the swap stays until the stage rebases).
-ARG UNDICI_VERSION=6.29.1
-# sha256 of https://registry.npmjs.org/undici/-/undici-6.29.1.tgz
-ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a04f
+ARG UNDICI_VERSION=6.29.2
+# sha256 of https://registry.npmjs.org/undici/-/undici-6.29.2.tgz
+ARG UNDICI_SHA256=34fa0efc6d579df3d7519bdcd17ada0d9f5dfe5f655b76481a2bd5c9e43e76fb
 # Emscripten tooling in the emsdk stage vendors cross-spawn 7.0.6
 # (CVE-2026-137199); patched in place below from a sha256-verified registry
 # tarball until the emsdk stage rebases onto a fixed version.
-ARG CROSS_SPAWN_VERSION=7.1.0
-# sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz
-ARG CROSS_SPAWN_SHA256=45f2ecc5c1000c8043132b2b69fede0148a67d90ff07ce3eac8da7c74c2d3aa2
+ARG CROSS_SPAWN_VERSION=7.1.2
+# sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz
+ARG CROSS_SPAWN_SHA256=0410553aef3843250cad63603c4d808217ac1ed9f16381879b8617696f64c101
+ARG WS_VERSION=8.23.1
+ARG WS_SHA256=86236e8c3cc4fd2d136d413670efb5b105ebddfbda975f1143b8b0429d584ade
 
 # Fail the build when the left side of a verification pipe (curl|sha256sum)
 # breaks instead of silently passing the right side (hadolint DL4006).
@@ -159,7 +161,18 @@ RUN for npm_root in /opt/emsdk/node/*/lib/node_modules/npm/node_modules; do \
         && tar -xzf /tmp/cross-spawn.tgz -C "${target}" --strip-components=1 \
         && grep -F "\"version\": \"${CROSS_SPAWN_VERSION}\"" "${target}/package.json"; \
     done < /tmp/cross-spawn.list \
-    && rm -f /tmp/cross-spawn.tgz /tmp/cross-spawn.list
+    && rm -f /tmp/cross-spawn.tgz /tmp/cross-spawn.list \
+    && curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/ws.tgz "https://registry.npmjs.org/ws/-/ws-${WS_VERSION}.tgz" \
+    && echo "${WS_SHA256}  /tmp/ws.tgz" | sha256sum --check \
+    && target=/opt/emsdk/upstream/emscripten/node_modules/ws \
+    && test -f "${target}/package.json" \
+    && rm -rf "${target}" \
+    && mkdir -p "${target}" \
+    && tar -xzf /tmp/ws.tgz -C "${target}" --strip-components=1 \
+    && grep -F "\"version\": \"${WS_VERSION}\"" "${target}/package.json" \
+    && rm -f /tmp/ws.tgz
 
 # Solvers (GPL; run as unmodified subprocesses) from the checksum-pinned
 # Debian sid .debs: the sid pins reach ngspice 47 and CalculiX 2.23 while
@@ -225,7 +238,7 @@ ENTRYPOINT ["python", "-m", "sim"]
 FROM ${BASE_IMAGE} AS openems-build
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG OPENEMS_COMMIT=f1d021db79acbd644ebcc899247bec72d0f55f9d
+ARG OPENEMS_COMMIT=13a54ec06eeb4d1e9fde15c253900ea591df006c
 
 ENV DEBIAN_FRONTEND=${DEBIAN_FRONTEND}
 
