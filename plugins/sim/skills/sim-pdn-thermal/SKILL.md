@@ -1,7 +1,7 @@
 ---
 name: sim-pdn-thermal
 description: Power-integrity and thermal network modeling, assumptions, and gate boundaries.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - power integrity

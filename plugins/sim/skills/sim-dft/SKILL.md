@@ -1,7 +1,7 @@
 ---
 name: sim-dft
 description: Test-point coverage, pad and pitch, debug header, and boundary-scan gates.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - design for test
