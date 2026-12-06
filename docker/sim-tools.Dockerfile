@@ -20,13 +20,13 @@ FROM emscripten/emsdk:7.0.3@sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c7
 
 # mruby/mrubyc build stage: mrbc compiles UX .rb sources into bytecode
 # linked into the mruby/c WASM VM. Same pins as firmware-agent
-# (mruby 4.0.0, mrubyc master for the emscripten HAL).
+# (mruby 4.1.0, mrubyc master for the emscripten HAL).
 FROM ${BASE_IMAGE} AS mruby
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG MRUBY_VERSION=4.0.0
-ARG MRUBY_SHA256=e2ea271dbed14e9f2b33df773ae447b747dbc242ce2675022c0a57efea85a7b4
+ARG MRUBY_VERSION=4.1.0
+ARG MRUBY_SHA256=d3f2e4e28b1442f0cafdfa1adf9abdc088611faa7d5833fab66c306fc0b8de15
 ARG MRUBYC_REF=2dec4802b09be1fc12f388d3c9267ffd9dc6c404
 ARG MRUBYC_SHA256=0860de6a2b4e8adf682e14f3e0f1df7114abdb8749be23ea39cf0133f5b16b84
 
@@ -42,7 +42,7 @@ RUN apt-sources-fallback \
 RUN curl --fail --location --silent --show-error \
         --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
         --output /tmp/mruby.tar.gz \
-        "https://github.com/mruby/mruby/archive/refs/tags/${MRUBY_VERSION}.tar.gz" \
+        "https://github.com/mruby/mruby/releases/download/${MRUBY_VERSION}/mruby-${MRUBY_VERSION}.tar.gz" \
     && echo "${MRUBY_SHA256}  /tmp/mruby.tar.gz" | sha256sum --check \
     && mkdir -p /opt/mruby-src /opt/mruby/bin \
     && tar -xzf /tmp/mruby.tar.gz -C /opt/mruby-src --strip-components=1 \

@@ -555,6 +555,7 @@ def docker_base_image(repo_root: Path) -> tuple[str, str] | None:
 
 
 _DOCKER_ARG_UPSTREAMS = {
+    "MRUBY_VERSION": ("mruby/mruby", ""),
     # ARG name -> (github repo, current-tag prefix stripped before compare)
     "UV_VERSION": ("astral-sh/uv", ""),
 }

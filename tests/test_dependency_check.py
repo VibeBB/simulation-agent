@@ -26,6 +26,7 @@ from scripts.check_dependency_updates import (
     check_github_actions,
     check_python_versions,
     check_workflow_downloads,
+    docker_arg_pins,
     docker_base_image,
     main,
     workflow_files,
@@ -64,8 +65,16 @@ def test_docker_dependency_surfaces_match_simulation_image():
     digest_status = check_docker_base_digest(ROOT)[0]
     assert digest_status.current.startswith("sha256:")
     assert digest_status.note.startswith("compare the immutable digest")
-    statuses = check_docker_args(ROOT, list_remote_tags=lambda _url: ["0.13.0"])
-    assert [(status.name, status.current) for status in statuses] == [("UV_VERSION", "0.13.13")]
+    statuses = check_docker_args(
+        ROOT,
+        list_remote_tags=lambda url: ["4.1.0", "4.2.0-rc"] if "mruby/mruby" in url else ["0.13.0"],
+    )
+    assert {status.name: status.current for status in statuses} == {
+        "UV_VERSION": "0.13.13",
+        "MRUBY_VERSION": docker_arg_pins(ROOT)["MRUBY_VERSION"],
+    }
+    mruby = next(status for status in statuses if status.name == "MRUBY_VERSION")
+    assert mruby.latest == "4.1.0"
 
 
 def test_docker_debs_track_debian_sid() -> None:

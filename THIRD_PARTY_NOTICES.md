@@ -12,7 +12,7 @@ solvers).
 | uv | `ghcr.io/astral-sh/uv:0.13.10` | Apache-2.0 / MIT | Python and package manager |
 | CPython | 3.12.x via uv / system | PSF-2.0 | Runtime |
 | ngspice | Debian sid `ngspice_47+ds-1_amd64.deb`, sha256 `fe4e9efa5990cb233addd67cea8f7c919791302bd499613c5ecdb08c67a94a32` | BSD-3-Clause | SPICE analysis (`.meas` batch runs) |
-| mruby | 4.0.0 tarball, sha256-verified at build (`MRUBY_VERSION`/`MRUBY_SHA256`; provides `mrbc`) | MIT | mruby/c bytecode compiler |
+| mruby | 4.1.0 release tarball with bundled Prism, sha256-verified at build (`MRUBY_VERSION`/`MRUBY_SHA256`; provides `mrbc`) | MIT | mruby/c bytecode compiler |
 | mruby/c | master `2dec4802b09be1fc12f388d3c9267ffd9dc6c404` tarball, sha256-verified at build (`MRUBYC_REF`/`MRUBYC_SHA256`; release4.0.0 predates the emscripten HAL) | BSD-3-Clause | mruby/c WASM VM runtime |
 | Emscripten SDK | `emscripten/emsdk:7.0.3@sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c797a3de04e5e09144a11` | MIT / UIUC | WASM build of the mruby/c VM |
 | CalculiX (`calculix-ccx`) | Debian sid `calculix-ccx_2.23-1_amd64.deb`, sha256 `709b2d994699168f2754bd16117d51cef3241e268a7dfab185b8f78c98bd02aa` | GPL-2.0 | FEM solver subprocess |
