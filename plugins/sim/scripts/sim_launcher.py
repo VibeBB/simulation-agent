@@ -65,10 +65,12 @@ def _homes() -> list[Path]:
     return homes
 
 
-def _source_candidates(plugin_root: Path) -> list[Path]:
+def _source_candidates(plugin_root: Path, *, prefer_checkout: bool = False) -> list[Path]:
     candidates: list[Path] = []
     if os.environ.get("SIM_SRC"):
         candidates.append(Path(os.environ["SIM_SRC"]))
+    if prefer_checkout:
+        candidates.append(plugin_root.parents[1] / "src")
     for home in _homes():
         cache = home / ".openhands" / "cache" / "extensions"
         if cache.is_dir():
@@ -91,8 +93,8 @@ def _checkout_layout(plugin_root: Path) -> bool:
     return (repo_root / ".git").exists() and (repo_root / "docker/sim-tools.Dockerfile").is_file()
 
 
-def resolve_source(plugin_root: Path) -> Path | None:
-    for candidate in _source_candidates(plugin_root):
+def resolve_source(plugin_root: Path, *, prefer_checkout: bool = False) -> Path | None:
+    for candidate in _source_candidates(plugin_root, prefer_checkout=prefer_checkout):
         try:
             if (candidate / "sim" / "__init__.py").is_file():
                 return candidate.resolve()
@@ -397,7 +399,9 @@ def _docker_argv(
 
 def _serve_mcp() -> int:
     plugin_root = Path(__file__).resolve().parents[1]
-    source = resolve_source(plugin_root) if _checkout_layout(plugin_root) else None
+    source = (
+        resolve_source(plugin_root, prefer_checkout=True) if _checkout_layout(plugin_root) else None
+    )
 
     def command(workspace: Path | None) -> list[str]:
         if os.environ.get("SIM_LAUNCH_MODE", "docker") != "docker":
