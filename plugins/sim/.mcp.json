@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "sim": {
+      "env": {"OH_PERSISTENCE_DIR": "${OH_PERSISTENCE_DIR:-}"},
       "command": "sh",
       "args": [
         "-c",
