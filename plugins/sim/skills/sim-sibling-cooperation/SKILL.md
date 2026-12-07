@@ -1,7 +1,7 @@
 ---
 name: sim-sibling-cooperation
 description: Exchange typed simulation requests, imports, and responses with sibling agents.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - simulation request

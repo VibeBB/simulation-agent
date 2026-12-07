@@ -21,8 +21,8 @@ from . import __version__, _vrp
 from .brief import load_brief, schema
 from .doctor import run_doctor
 from .imports import write_import_record
+from .liaison import StaleInputError, ux_respond
 from .liaison import inbox as liaison_inbox
-from .liaison import ux_respond
 from .records import (
     RECORDERS,
     DecisionInput,
@@ -574,6 +574,8 @@ async def call_tool(
             payload = dispatch_tool(name, arguments)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         payload = {"verdict": "fail", "detail": str(exc)}
+        if isinstance(exc, StaleInputError):
+            payload["error_type"] = "stale_input"
         is_error = True
     images: list[types.ImageContent] = []
     if not is_error and name in IMAGE_TOOLS:

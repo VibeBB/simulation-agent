@@ -23,6 +23,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 import sim_release_image  # noqa: E402
+import workspace_broker  # noqa: E402
 
 MODULES = {"mcp_server": "sim.mcp_server"}
 CONTAINER_SRC = "/plugin-src"
@@ -336,7 +337,15 @@ def _container_user(docker: str) -> str:
     return f"{os.getuid()}:{os.getgid()}"
 
 
-def _docker_argv(docker: str, image: str, source: Path | None, argv: list[str]) -> list[str]:
+def _docker_argv(
+    docker: str,
+    image: str,
+    source: Path | None,
+    argv: list[str],
+    *,
+    broker: bool = False,
+    workspace_path: Path | None = None,
+) -> list[str]:
     workspace = Path(os.environ.get("OPENHANDS_PROJECT_DIR") or Path.cwd()).resolve()
     command = [
         docker,
@@ -352,14 +361,22 @@ def _docker_argv(docker: str, image: str, source: Path | None, argv: list[str]) 
         "no-new-privileges",
         "--user",
         _container_user(docker),
-        "-v",
-        f"{workspace}:{workspace}",
-        "-w",
-        str(workspace),
+        *(
+            workspace_broker.workspace_args(workspace_path)
+            if broker
+            else [
+                "-v",
+                f"{workspace}:{workspace}",
+                "-w",
+                str(workspace),
+            ]
+        ),
     ]
     if source is not None:
         command += ["-v", f"{source}:{CONTAINER_SRC}:ro", "-e", f"PYTHONPATH={CONTAINER_SRC}"]
     for key in PASSTHROUGH_ENV:
+        if broker and key == "OPENHANDS_PROJECT_DIR":
+            continue
         if key in os.environ:
             command += ["-e", f"{key}={os.environ[key]}"]
     command += [
@@ -375,8 +392,36 @@ def _docker_argv(docker: str, image: str, source: Path | None, argv: list[str]) 
     return command
 
 
+def _serve_mcp() -> int:
+    plugin_root = Path(__file__).resolve().parents[1]
+
+    def command(workspace: Path | None) -> list[str]:
+        if os.environ.get("SIM_LAUNCH_MODE", "docker") != "docker":
+            raise RuntimeError("MCP tools require Docker")
+        docker = shutil.which("docker")
+        if docker is None:
+            raise RuntimeError("MCP tools require Docker on PATH")
+        pin = _image_pin(plugin_root)
+        if pin is None:
+            raise RuntimeError("no tools image is pinned")
+        image = pin["ref"]
+        _ensure_image(pin, pull=True, override=bool(os.environ.get("SIM_TOOLS_IMAGE")))
+        return _docker_argv(
+            docker,
+            image,
+            None,
+            workspace_broker.worker_args(MODULES["mcp_server"]),
+            broker=True,
+            workspace_path=workspace,
+        )
+
+    return workspace_broker.serve("sim", workspace_broker.plugin_version(plugin_root), command)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "mcp_server":
+        return _serve_mcp()
     if not args:
         print("usage: sim_launcher.py {mcp_server|doctor|<sim cli args...>}", file=sys.stderr)
         return 2

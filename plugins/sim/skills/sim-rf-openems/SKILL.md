@@ -1,7 +1,7 @@
 ---
 name: sim-rf-openems
 description: Touchstone, kicad-rfsim, openEMS, and analytic microstrip checks.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - RF

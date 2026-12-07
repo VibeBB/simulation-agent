@@ -40,6 +40,10 @@ _REASON_REQUIRED = {"done", "needs_info", "rejected", "deferred"}
 _STATE_ORDER = ("stale", "answered", "blocked", "new")
 
 
+class StaleInputError(ValueError):
+    pass
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -322,7 +326,9 @@ def ux_respond(payload: dict[str, object], root: Path | None = None) -> dict[str
             raise ValueError(f"impression_ref {ref} is not an impressions/vision-reviews event_id")
 
     if status == "done":
-        problems = list(input_problems)
+        if input_problems:
+            raise StaleInputError("; ".join(input_problems))
+        problems: list[str] = []
         if not gate_verdicts:
             problems.append("done requires gate_verdicts")
         if not artifacts:
