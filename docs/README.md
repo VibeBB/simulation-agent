@@ -27,4 +27,5 @@ or file an issue.
 - [improvement-notes.md](improvement-notes.md) — running improvement list
 - [adr/](adr/) — design decisions
 - [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
+- [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [research/](research/) — solver selection research (historical, unchanged)

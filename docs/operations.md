@@ -499,3 +499,9 @@ the `server` assignment in `mcp_server.py` was moved ahead of the
   Python lockfiles regenerated with current compatible transitive versions.
   Full changelog review:
   [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md).
+
+- 2026-12-10: Dependency sweep. sdk/tools `==1.66.0` -> `==1.67.0`,
+  codeql-action v4.39.5 -> v4.39.6; Python lockfiles regenerated without a
+  broad transitive upgrade. Repo-specific update: openEMS-Project 13a54ec0 -> 7f6d524f; Ubuntu 27.04 deferred.
+  Full changelog review:
+  [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md).
