@@ -282,6 +282,36 @@ def test_done_refused_when_input_changed(tmp_path: Path) -> None:
         ux_respond(payload, tmp_path)
 
 
+@pytest.mark.parametrize("missing", [False, True])
+def test_cli_rejects_stale_pin_until_request_is_regenerated(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    missing: bool,
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    doc = tmp_path / "doc.txt"
+    doc.write_text("old\n", encoding="utf-8")
+    old_hash = hashlib.sha256(doc.read_bytes()).hexdigest()
+    _request(tmp_path, inputs=[{"path": doc.name, "sha256": old_hash}])
+    if missing:
+        doc.unlink()
+    else:
+        doc.write_text("new\n", encoding="utf-8")
+    payload = tmp_path / "payload.json"
+    payload.write_text(json.dumps(_done_payload(tmp_path, "ux-sim-001")), encoding="utf-8")
+    assert cli.main(["ux-respond", "--json", payload.name]) == 2
+    assert json.loads(capsys.readouterr().out)["error_type"] == "stale_input"
+    response = response_path(tmp_path, "ux-sim-001")
+    assert not response.exists()
+
+    doc.write_text("new\n", encoding="utf-8")
+    new_hash = hashlib.sha256(doc.read_bytes()).hexdigest()
+    _request(tmp_path, inputs=[{"path": doc.name, "sha256": new_hash}])
+    assert cli.main(["ux-respond", "--json", payload.name]) == 0
+    assert json.loads(response.read_text(encoding="utf-8"))["input_hashes"] == {doc.name: new_hash}
+
+
 def test_needs_info_requires_questions(tmp_path: Path) -> None:
     _request(tmp_path, "ux-sim-001")
     with pytest.raises(ValueError, match="question"):

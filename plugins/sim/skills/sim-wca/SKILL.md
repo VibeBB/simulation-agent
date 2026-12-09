@@ -1,7 +1,7 @@
 ---
 name: sim-wca
 description: Worst-case analysis methods, parameter tolerances, and reproducible sampling.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - worst-case analysis

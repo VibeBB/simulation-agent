@@ -10,8 +10,8 @@ from typing import NoReturn, cast
 from .brief import load_brief, schema
 from .doctor import run_doctor
 from .imports import write_import_record
+from .liaison import StaleInputError, ux_respond
 from .liaison import inbox as liaison_inbox
-from .liaison import ux_respond
 from .records import RECORDERS, records_digest, records_search, records_summary
 from .report import sha256_file
 from .requests import load_request
@@ -253,6 +253,9 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 _print(RECORDERS[args.record_kind](cast(dict[str, object], payload), root))
             return 0
+    except StaleInputError as exc:
+        _print({"verdict": "fail", "error_type": "stale_input", "detail": str(exc)})
+        return 2
     except (OSError, ValueError, KeyError, TypeError) as exc:
         _print({"verdict": "fail", "detail": str(exc)})
         return 2

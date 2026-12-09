@@ -7,6 +7,7 @@ from typing import cast
 
 import pytest
 
+from sim import run as simulation
 from sim._envelope import sidecar_path, write_envelope
 from sim.brief import load_brief
 from sim.imports import import_source, write_import_record
@@ -209,6 +210,29 @@ def test_run_replaces_stale_import_records_with_declared_sources(tmp_path: Path)
     run_simulation(load_brief(brief_path), brief_path, tmp_path, out_dir, {"dft"})
 
     assert json.loads((out_dir / "imports.json").read_text(encoding="utf-8")) == []
+
+
+def test_interrupted_rerun_invalidates_previous_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    brief_path = tmp_path / "board.sim.json"
+    brief_path.write_text(
+        '{"schema_version":1,"name":"board","dft":{"nets":[],"required":"all",'
+        '"test_points":[],"require_debug_header":false}}',
+        encoding="utf-8",
+    )
+    out_dir = tmp_path / "out"
+    run_simulation(load_brief(brief_path), brief_path, tmp_path, out_dir)
+    assert (out_dir / "sim-report.json").is_file()
+
+    def interrupted() -> None:
+        raise TimeoutError("interrupted before report publication")
+
+    monkeypatch.setattr(simulation, "discover_tools", interrupted)
+    with pytest.raises(TimeoutError, match="interrupted"):
+        run_simulation(load_brief(brief_path), brief_path, tmp_path, out_dir)
+    for name in ("sim-report.json", "sim-report.md", "manifest.json", "provenance.json"):
+        assert not (out_dir / name).exists()
 
 
 def test_emc_imports_only_voltage_for_declared_interface_nets(tmp_path: Path) -> None:

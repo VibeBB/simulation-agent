@@ -252,6 +252,8 @@ def run_simulation(
     out_dir = workspace_path(out_dir, workspace)
     out_dir.mkdir(parents=True, exist_ok=True)
     reject_symlinks(out_dir)
+    for name in ("sim-report.json", "sim-report.md", "manifest.json", "provenance.json"):
+        (out_dir / name).unlink(missing_ok=True)
     tools = discover_tools()
     tools["simulation-agent"] = {"available": True, "version": __version__}
     checks: list[GateCheck] = []
