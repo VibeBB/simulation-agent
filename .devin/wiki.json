@@ -94,7 +94,7 @@
       "purpose": "Parent page for the authoritative contracts, generated projections, provenance envelopes, sister liaison, and record protocols that define the repository's data flow.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/brief.py`, `src/sim/imports.py`, `docs/contracts.md`, `examples/buck-regulator/buck.sim.json`, `src/sim/liaison.py`, `src/sim/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/brief.py` — Validated simulation brief models. | `src/sim/imports.py` — Strict mirrors of sibling workspace contracts and import provenance. | `src/sim/liaison.py` — SLP v2 liaison protocol: ux-request inbox and ux-response writer. Requests live in the flat workspace directory ``liaison/`` as ``<id>.ux-request.json``; the deterministic ``ux_respond`` entry point is the only writer of ``<id>.ux-response.json`` files."
+          "content": "Primary sources: `src/sim/brief.py`, `src/sim/imports.py`, `docs/contracts.md`, `examples/buck-regulator/buck.sim.json`, `src/sim/liaison.py`, `src/sim/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "This is a router page, not a duplicate of the child pages. State the central rule that inputs are authoritative and generated artifacts are projections, then direct readers to the exact child for each protocol family."
@@ -102,14 +102,15 @@
         {
           "content": "Use a compact flow diagram or ordered chain if useful: authoritative input -> validation -> deterministic projection/gate -> report/evidence -> sister handoff -> record/reconciliation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Authoritative Contract Schema",
       "purpose": "Document the simulation brief schema, analysis types, acceptance bounds, solver/tool selection, sibling input mirrors, validation strictness, units, and worked examples.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/brief.py`, `src/sim/imports.py`, `docs/contracts.md`, `examples/buck-regulator/buck.sim.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/brief.py` — Validated simulation brief models. | `src/sim/imports.py` — Strict mirrors of sibling workspace contracts and import provenance."
+          "content": "Primary sources: `src/sim/brief.py`, `src/sim/imports.py`, `docs/contracts.md`, `examples/buck-regulator/buck.sim.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The brief and mirrored inputs define the analysis. Missing acceptance bounds, tools, outputs, or parse results remain unknown. Solver output does not upgrade itself into product acceptance without the declared deterministic gate criteria."
@@ -125,7 +126,7 @@
       "purpose": "Catalog generated outputs, manifests, reports, provenance sidecars, hash bindings, determinism requirements, and the rule that generated artifacts are regenerated rather than edited.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/report.py`, `src/sim/report.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/report.py` — Auditable simulation reports, provenance, and generated-file manifest. | `src/sim/report.py` — Auditable simulation reports, provenance, and generated-file manifest."
+          "content": "Primary sources: `src/sim/report.py`, `src/sim/report.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Be precise about artifact classes: byte-deterministic projections, verdict reports, image/render outputs, and append-only evidence are not interchangeable. A hash or manifest proves identity and freshness, not correctness by itself."
@@ -141,7 +142,7 @@
       "purpose": "Document imports, exports, interchange envelopes, SLP v2 request/response lifecycle, response reconciliation, ownership rules, and the prohibition on importing sister Python packages.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/liaison.py`, `src/sim/requests.py`, `src/sim/responses.py`, `src/sim/imports.py`, `src/sim/_envelope.py`, `docs/sister-cooperation.md`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/liaison.py` — SLP v2 liaison protocol: ux-request inbox and ux-response writer. Requests live in the flat workspace directory ``liaison/`` as ``<id>.ux-request.json``; the deterministic ``ux_respond`` entry point is the only writer of ``<id>.ux-response.json`` files. | `src/sim/requests.py` — Sister-agent simulation request schema. | `src/sim/responses.py` — Simulation request response writer."
+          "content": "Primary sources: `src/sim/liaison.py`, `src/sim/requests.py`, `src/sim/responses.py`, `src/sim/imports.py`, `src/sim/_envelope.py`, `docs/sister-cooperation.md`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Distinguish transport validation from semantic completion. `answered` means a response exists and parses; `done` or equivalent completion requires the responder's declared status, passing gate evidence, artifact hashes, and reconciliation. Also distinguish change requests from direct edits: sisters never edit each other's authoritative inputs."
@@ -157,7 +158,7 @@
       "purpose": "Explain VRP v2 decisions, impressions, vision reviews, read receipts, reconciles, hash chaining/deduplication, blind-review isolation, and why advisory records never override deterministic gates.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/records.py`, `src/sim/_vrp.py`, `docs/records-and-vision.md`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module… | `src/sim/_vrp.py` — VibeBB Record Protocol (VRP) v2 — stdlib rules shared by every plugin. Append-only JSONL logs live under ``<records_dir>`` (from the plugin's ``hooks/records-policy.json``, normally ``observations/<plugin>``): * ``decisions.jsonl`` — design decisions with…"
+          "content": "Primary sources: `src/sim/records.py`, `src/sim/_vrp.py`, `docs/records-and-vision.md`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Records are evidence and audit history, not verdict authority. Vision observations must be bound to a concrete artifact and hash where required; blind reviewers must not read earlier impressions. Missing records create record debt or review gaps but do not magically invalidate a deterministic artifact unless the repository's hook/gate says so."
@@ -181,36 +182,24 @@
         {
           "content": "Use the child pages rather than embedding every module. Highlight where standard-library-only code is required and where pydantic/mcp or external subprocesses are allowed."
         }
-      ]
-    },
-    {
-      "title": "CLI and Doctor Surface",
-      "purpose": "Document command-line entry points, doctor/environment probes, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach the CLI.",
-      "page_notes": [
-        {
-          "content": "Primary sources: `src/sim/cli.py`, `src/sim/doctor.py`, `src/sim/__main__.py`, `src/sim/workspace.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/cli.py` — Command-line interface for simulation-agent. | `src/sim/doctor.py` — Tool availability probe. | `src/sim/__main__.py` — Run the sim CLI."
-        },
-        {
-          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI JSON output is machine-facing evidence, so document exact subcommands and failure semantics rather than paraphrasing help text."
-        },
-        {
-          "content": "Connect each important CLI command to the slash command or launcher path that invokes it. State which commands are local diagnostics, which mutate the workspace, and which only read or validate evidence."
-        }
       ],
-      "parent": "Core Engine and Domain Logic"
+      "parent": "Overview"
     },
     {
-      "title": "MCP Server and Tool Boundary",
-      "purpose": "Document the MCP server or equivalent tool surface, schemas, tool arguments, stdio/runtime boundary, workspace access, and what authority the transport does not have.",
+      "title": "CLI, MCP, and Doctor Surface",
+      "purpose": "Document command-line entry points, doctor/environment probes, MCP or script tool surfaces, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach deterministic execution.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/mcp_server.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/mcp_server.py` — Low-level stdio MCP server exposing deterministic simulation entry points."
+          "content": "Primary sources: `src/sim/cli.py`, `src/sim/doctor.py`, `src/sim/__main__.py`, `src/sim/workspace.py`, `src/sim/mcp_server.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The MCP layer exposes deterministic entry points over stdio; it does not become a second judgement engine. Tool arguments are validated, outputs mirror CLI verdicts, and missing evidence remains unknown/fail-closed rather than being reinterpreted by the transport."
+          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI and MCP outputs are machine-facing evidence, so document exact commands, schemas, workspace confinement, and failure semantics rather than paraphrasing help text.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Explain the relationship between MCP tools, CLI subcommands, launcher execution, and hooks. If no MCP server exists, say so explicitly and document the actual CLI/script tool boundary instead of inventing one."
+          "content": "Explain how slash commands, launchers, CLI subcommands, MCP tools or scripts, and hooks connect. If this plugin has no separate MCP server, state that explicitly instead of inventing one.",
+          "author": "VibeBB maintainers"
         }
       ],
       "parent": "Core Engine and Domain Logic"
@@ -220,7 +209,7 @@
       "purpose": "Explain deterministic gate checks, report schemas, pass/fail/unknown semantics, negative tests, stale-input detection, evidence limits, and the exact boundaries of what a passing report proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/gates.py`, `src/sim/report.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/gates.py` — Deterministic verdict aggregation. | `src/sim/report.py` — Auditable simulation reports, provenance, and generated-file manifest."
+          "content": "Primary sources: `src/sim/gates.py`, `src/sim/report.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Only deterministic gates emit verdicts. External solvers run as unmodified subprocesses; GPL solver code is never imported or linked. Missing executables, unparsable raw files, absent acceptance bounds, or unsupported analysis data remain fail-closed/unknown according to the implementation."
@@ -232,68 +221,99 @@
       "parent": "Core Engine and Domain Logic"
     },
     {
-      "title": "Authoring and Analysis Pipeline",
-      "purpose": "Explain brief validation, sibling imports, analysis setup, expression evaluation, network math, solver input generation, mruby/c Emscripten leg preparation, and run orchestration.",
+      "title": "Simulation Briefs, Requests, and Import Contracts",
+      "purpose": "Document simulation brief schemas, simulation request/response contracts, sister import mirrors, strict validation, and workspace confinement.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/brief.py`, `src/sim/imports.py`, `docs/contracts.md`, `examples/buck-regulator/buck.sim.json`, `src/sim/imports.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/brief.py` — Validated simulation brief models. | `src/sim/imports.py` — Strict mirrors of sibling workspace contracts and import provenance. | `src/sim/imports.py` — Strict mirrors of sibling workspace contracts and import provenance."
+          "content": "Primary sources: `src/sim/brief.py`, `src/sim/requests.py`, `src/sim/responses.py`, `src/sim/imports.py`, `src/sim/workspace.py`, `docs/contracts.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Built-in deterministic analyses and external solver adapters must be distinguished. The safe expression evaluator and small linear solver are internal conveniences, not replacements for solver validation."
+          "content": "Explain how analysis intent, acceptance bounds, imported electrical/mechanical/wire facts, and response obligations are represented before any solver runs.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Describe the pipeline in input-to-output order and name the data objects passed between stages. Separate deterministic transformation from advisory agent judgment and make clear which steps are subprocesses or external tools."
+          "content": "A valid brief is not a result. Missing facts, unsupported analyses, malformed imports, and acceptance-bound gaps remain unknown rather than being approximated silently.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
-    },
-    {
-      "title": "Export, Render, and Projection Pipeline",
-      "purpose": "Document solver outputs, raw-file/Touchstone parsing, deterministic PNG plots, simulation reports, generated-file manifests, response artifacts, provenance, and vision-review inputs.",
-      "page_notes": [
-        {
-          "content": "Primary sources: `src/sim/report.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/report.py` — Auditable simulation reports, provenance, and generated-file manifest."
-        },
-        {
-          "content": "Plots are deterministic visual evidence generated from data. They support review but do not change verdicts. Raw solver logs and parsed outputs must retain provenance."
-        },
-        {
-          "content": "Cross-link the visual/advisory review path: renders are evidence for review, not gate authority unless a deterministic lint/check reads them. Note deterministic byte stability, image provenance, and any external renderer subprocess requirements."
-        }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
       "title": "Solver Adapters and Run Orchestration",
-      "purpose": "Document ngspice, CalculiX, openEMS-related lanes, subprocess execution, tool discovery, raw/Touchstone parsing, run orchestration, analysis registry, and real-solver test boundaries.",
+      "purpose": "Document copyleft solver subprocess adapters, tool discovery, run orchestration, report emission, and Docker-only execution boundaries.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/adapters/ngspice.py`, `src/sim/adapters/calculix.py`, `src/sim/adapters/spice_raw.py`, `src/sim/tools.py`, `src/sim/run.py`, `src/sim/touchstone.py`, `src/sim/analysis.py`, `plugins/sim/skills/sim-spice`, `plugins/sim/skills/sim-fem-calculix`, `plugins/sim/skills/sim-rf-openems`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/adapters/ngspice.py` — Batch ngspice adapter. | `src/sim/adapters/calculix.py` — CalculiX input generation and conservative output extraction. | `src/sim/adapters/spice_raw.py` — Parser for ngspice binary raw files (-r raw.bin). A raw file holds one or more concatenated plot blocks. Each block is an ASCII header (``Title``, ``Date``, ``Plotname``, ``Flags``, ``No. Variables``, ``No. Points``, a ``Variables:`` table, then ``Binary:``)…"
+          "content": "Primary sources: `src/sim/adapters`, `src/sim/run.py`, `src/sim/tools.py`, `src/sim/report.py`, `docs/architecture.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Solver adapters execute external programs and conservatively parse outputs. They do not import copyleft solver code. Tests marked for real tools run only when the executable exists, so absence of a lane must be reported rather than implied."
+          "content": "Trace how ngspice, CalculiX, or other external solvers are invoked as unmodified subprocesses, parsed, and folded into deterministic reports.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link the sim-tools and sim-tools-em images, CI solver provisioning, solver skill docs, and individual analysis commands."
+          "content": "Solver execution is evidence only for the exact model and tool lane. Importing or linking copyleft solver code is prohibited, and absent tools or parse failures fail closed.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Domain Analyses, WCA, PDN, RF, and mruby/c",
-      "purpose": "Document SPICE, FEM, EMC/ESD, RF, PDN, thermal, ruggedness, lifetime, DFT, WCA, expression evaluation, linear networks, Touchstone/S-parameter checks, and the mruby/c Emscripten leg.",
+      "title": "SPICE, PDN, Thermal, WCA, FEM, and RF Analyses",
+      "purpose": "Document the built-in analysis families, restricted expressions, linear solvers, Touchstone parsing, acceptance checks, and model limitations.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/sim/analysis.py`, `src/sim/expr.py`, `src/sim/linalg.py`, `src/sim/mrubyc.py`, `src/sim/mruby_stub.py`, `plugins/sim/skills/sim-wca`, `plugins/sim/skills/sim-pdn-thermal`, `plugins/sim/skills/sim-emc-esd`, `plugins/sim/skills/sim-dft`, `examples/buck-regulator`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/sim/analysis.py` — Built-in deterministic analysis methods. | `src/sim/expr.py` — Safe arithmetic expression evaluator for WCA. | `src/sim/linalg.py` — Small dense linear solver used by electrical and thermal networks."
+          "content": "Primary sources: `src/sim/analysis.py`, `src/sim/expr.py`, `src/sim/linalg.py`, `src/sim/touchstone.py`, `examples/buck-regulator/buck.sim.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Each analysis has its own model assumptions and acceptance criteria. WCA arithmetic, thermal/PDN networks, RF S-parameter checks, and mruby/c behavior are not interchangeable evidence and must not be generalized into a universal simulation pass."
+          "content": "Explain which electrical, thermal, worst-case, mechanical, RF, lifetime, and DFT analyses are implemented and what inputs and acceptance bounds each requires.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Connect to the buck-regulator example, UX mruby API ownership, firmware/dashboard parallel lanes, and deterministic plots/reports."
+          "content": "These are engineering models with explicit simplifications. Passing an analysis does not prove physical product safety, certification compliance, or correlation with measurement.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
+    },
+    {
+      "title": "mruby/c Stimulus and Device-Behavior Modeling",
+      "purpose": "Document mruby/c API imports, embedded stimulus/device behavior inputs, interaction with firmware or dashboard artifacts, and host-side modeling limits.",
+      "parent": "Core Engine and Domain Logic",
+      "page_notes": [
+        {
+          "content": "Primary sources: `src/sim/mrubyc.py`, `src/sim/mruby_stub.py`, `examples/buck-regulator/api/buck.mruby-api.json`, `examples/buck-regulator/ux/app.rb`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Describe how UX/firmware-facing mruby/c API information can shape simulation stimulus or device behavior while remaining a validated JSON input.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Host-side mruby/c or stub behavior is not firmware execution on target hardware. Use it for bounded model evidence only, not peripheral or timing proof.",
+          "author": "VibeBB maintainers"
+        }
+      ]
+    },
+    {
+      "title": "Plots, Reports, and Evidence Boundaries",
+      "purpose": "Document deterministic plot rendering, Markdown/JSON reports, provenance, vision review, and the interpretation limits of simulation evidence.",
+      "parent": "Core Engine and Domain Logic",
+      "page_notes": [
+        {
+          "content": "Primary sources: `src/sim/plot.py`, `src/sim/report.py`, `src/sim/records.py`, `src/sim/gates.py`, `docs/records-and-vision.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Catalog generated plots and reports, explain hash binding and vision-review flow, and connect every conclusion to deterministic gate output.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Plots and vision reviews are advisory inspection aids. They cannot override missing acceptance bounds, solver failures, unknown verdicts, or physical-validation gaps.",
+          "author": "VibeBB maintainers"
+        }
+      ]
     },
     {
       "title": "OpenHands and AgentCanvas Plugin",
@@ -308,7 +328,8 @@
         {
           "content": "Use the child pages for each asset class. Mention installation modes and versioned release verification only at the boundary level."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Agents and Delegation",
@@ -363,7 +384,7 @@
       "purpose": "Document lifecycle hooks by event and effect: session start, intake, pre-tool rails, generated-artifact protection, vision/image records, stop status, record debt, and shared versus repo-specific hooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/sim/hooks/hooks.json`, `plugins/sim/hooks/records-policy.json`, `plugins/sim/hooks/scripts/_provenance.py`, `plugins/sim/hooks/scripts/_records.py`, `plugins/sim/hooks/scripts/blind_guard.py`, `plugins/sim/hooks/scripts/ensure_agent_profiles.py`, `plugins/sim/hooks/scripts/ensure_llm_profiles.py`, `plugins/sim/hooks/scripts/intake_attachments.py`, `plugins/sim/hooks/scripts/protect_generated.py`, `plugins/sim/hooks/scripts/record_image_observation.py`, `plugins/sim/hooks/scripts/record_vision_tool_event.py`, `plugins/sim/hooks/scripts/report_sim_status.py`, `plugins/sim/hooks/scripts/require_records.py`, `plugins/sim/hooks/scripts/safety_rail.py`, `plugins/sim/hooks/scripts/ux_inbox_notice.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/sim/hooks/scripts/_provenance.py` — Shared helpers for provenance binding in JSONL observation hooks. | `plugins/sim/hooks/scripts/_records.py` — Canonical stdlib VRP v2 rules for append-only JSONL record logs, validation, hashing, and deduplication. | `plugins/sim/hooks/scripts/blind_guard.py` — Keeps a blind reviewer isolated by denying reads of earlier reviews and impressions; the guarding hook is declared only by the blind-review agent."
+          "content": "Primary sources: `plugins/sim/hooks/hooks.json`, `plugins/sim/hooks/records-policy.json`, `plugins/sim/hooks/scripts/_provenance.py`, `plugins/sim/hooks/scripts/_records.py`, `plugins/sim/hooks/scripts/blind_guard.py`, `plugins/sim/hooks/scripts/ensure_agent_profiles.py`, `plugins/sim/hooks/scripts/ensure_llm_profiles.py`, `plugins/sim/hooks/scripts/intake_attachments.py`, `plugins/sim/hooks/scripts/protect_generated.py`, `plugins/sim/hooks/scripts/record_image_observation.py`, `plugins/sim/hooks/scripts/record_vision_tool_event.py`, `plugins/sim/hooks/scripts/report_sim_status.py`, `plugins/sim/hooks/scripts/require_records.py`, `plugins/sim/hooks/scripts/safety_rail.py`, `plugins/sim/hooks/scripts/ux_inbox_notice.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Hooks enforce narrow deterministic rails; they are not a general security analyzer. Shared canonical hooks must stay synchronized across the family, while repo-specific hooks intentionally differ. Hook denial or record enforcement does not replace a domain gate."
@@ -379,7 +400,7 @@
       "purpose": "Explain how plugin commands resolve the package/image, Docker-only or stdlib-only execution, release-image verification, workspace registry/broker behavior, host-mode exceptions, and failure modes.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/sim/scripts/sim_launcher.py`, `plugins/sim/scripts/sim_release_image.py`, `plugins/sim/scripts/workspace_broker.py`, `plugins/sim/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/sim/scripts/sim_launcher.py` — Run the sim CLI or MCP server inside the pinned sim-tools Docker image. Launcher-side verification uses SIM_VERIFY_ATTESTATION=auto|require|off. It verifies lock provenance before pulls and on every prewarm; normal use does not re-verify an image that is… | `plugins/sim/scripts/sim_release_image.py` — Resolve and authenticate the tools image for a published Simulation version. | `plugins/sim/scripts/workspace_broker.py` — AgentCanvas registry validation and local MCP stdio routing."
+          "content": "Primary sources: `plugins/sim/scripts/sim_launcher.py`, `plugins/sim/scripts/sim_release_image.py`, `plugins/sim/scripts/workspace_broker.py`, `plugins/sim/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The launcher is a boundary, not the product logic. It resolves the correct runtime and fails closed when the pinned image or package cannot be found. Any host mode is explicit developer behavior, never an invisible fallback."
@@ -403,7 +424,8 @@
         {
           "content": "Direct readers to the three child pages: image contents/build, digest/attestation/SBOM, and hardening/vulnerability/license controls."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tools Image Contents and Build",
@@ -426,7 +448,7 @@
       "purpose": "Explain digest pinning, image-digests.json/tools-image.json ownership, release-image verification, Sigstore/GitHub attestation, package-level SPDX SBOM, and what each artifact proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/sim/scripts/sim_release_image.py`, `scripts/validate_release_candidate.py`, `scripts/validate_release.sh`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/print_locked_image.py` — Print a digest-pinned image reference from the repository lock. | `scripts/pull_locked_image.py` — Pull a digest-pinned image from the repository lock. | `scripts/validate_release_candidate.py` — Resolve a gated Simulation image candidate for the tagged version."
+          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/sim/scripts/sim_release_image.py`, `scripts/validate_release_candidate.py`, `scripts/validate_release.sh`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A digest lock pins identity; attestation proves the published artifact chain; SBOM supports supply-chain review. None of these alone proves functional correctness. Do not describe checked-in development pins as rewritten by normal feature PRs if the publisher owns them."
@@ -442,7 +464,7 @@
       "purpose": "Document Trivy gates, SARIF/code scanning, container hardening audits, license/notice controls, dependency update surveillance, deferrals, and approved exceptions.",
       "page_notes": [
         {
-          "content": "Primary sources: `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/trivy_gate_triage.py` — Triage Trivy image-gate findings for the publish workflows. Reads a Trivy JSON report (from ``trivy image --format json``) and groups HIGH/CRITICAL findings into the handling buckets the family uses: - ``re-resolve``: packages inside the OpenHands SDK… | `scripts/check_dependency_updates.py` — Report dependency updates without modifying repository source files. Surfaces checked: direct/dev PyPI dependencies (compared against the resolved versions in uv.lock), uv.lock transitive drift via `uv lock --upgrade --dry-run`, the uv required-version pin,…"
+          "content": "Primary sources: `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Vulnerability and license controls are policy gates with explicit waivers or deferrals, not informal judgment. Do not hide known upstream limitations; state whether a finding is fixed, deferred, waived, or not applicable."
@@ -466,14 +488,15 @@
         {
           "content": "Emphasize the difference between local verification, PR CI, locked-image e2e, release verification, and user/physical validation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tests, verify_all, and Coverage",
       "purpose": "Document unit/integration tests, verify_all stages/groups/shards, structural coverage ratchets, mutation probes, plugin-load checks, docs checks, negative tests, and how to choose the smallest useful verification.",
       "page_notes": [
         {
-          "content": "Primary sources: `tests`, `scripts/verify_all.py`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/verify_docs.py`, `examples/buck-regulator`, `scripts/verify_all.py`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/mutation_probe.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/verify_all.py` — Run the canonical repository verification stages. Commands run sequentially in declaration order. `--group`, `--match`, and `--shard K/N` select subsets so CI can spread one stage across runner jobs without duplicating the command list; barrier commands… | `scripts/structural_coverage.py` — Structural coverage beyond coverage.py: C2, MCC, MC/DC and boundary values. coverage.py measures statement (C0) and branch (C1) coverage. This module adds the criteria it cannot see, measured inside the normal pytest run: * decision coverage including… | `scripts/verify_all.py` — Run the canonical repository verification stages. Commands run sequentially in declaration order. `--group`, `--match`, and `--shard K/N` select subsets so CI can spread one stage across runner jobs without duplicating the command list; barrier commands…"
+          "content": "Primary sources: `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A skipped test is not evidence. Coverage floors measure structural execution, not product correctness. Plugin-load checks prove asset registration, not a completed domain workflow. Match the verification claim to the exact revision and lane that ran."
@@ -489,7 +512,7 @@
       "purpose": "Document CI workflows, required checks, workflow lint/security, image publishing, release approvals/versioning, post-merge boundaries, maintenance automations, and operational runbooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-sim-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/validate_release_candidate.py` — Resolve a gated Simulation image candidate for the tagged version."
+          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-sim-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Required-check behavior is operational truth: a skipped job may satisfy a check, workflow_dispatch does not necessarily satisfy PR rules, and release/publish steps often have main-only or approval boundaries. Do not claim post-merge or production verification from a PR lane alone."
@@ -505,7 +528,7 @@
       "purpose": "Map worked examples, architecture decision records, research notes, feature evaluations, glossaries, and improvement notes; explain which are normative, historical, or exploratory.",
       "page_notes": [
         {
-          "content": "Primary sources: `examples/buck-regulator`, `docs/adr`, `docs/research`, `docs/improvement-notes.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
+          "content": "Primary sources: `examples/buck-regulator`, `docs/adr`, `docs/research`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "ADRs explain decisions and constraints but are not all equally current; research/evaluation notes may be exploratory or negative results. Examples demonstrate supported flows only for the inputs they actually use. Do not treat roadmap or research text as shipped behavior."
