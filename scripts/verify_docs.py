@@ -1,10 +1,26 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_deepwiki() -> list[str]:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_deepwiki.py")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        return []
+    detail = (result.stderr or result.stdout).strip().splitlines()
+    return [detail[-1] if detail else "DeepWiki config validation failed"]
+
+
 LINK_RE = re.compile(r"\[[^]]+\]\(([^)]+)\)")
 
 
@@ -68,6 +84,7 @@ def verify() -> list[str]:
         encoding="utf-8"
     ):
         failures.append("sim-workflow contains an obsolete brief suffix")
+    failures.extend(check_deepwiki())
     return failures
 
 
