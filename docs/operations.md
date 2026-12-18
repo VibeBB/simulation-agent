@@ -505,3 +505,50 @@ the `server` assignment in `mcp_server.py` was moved ahead of the
   broad transitive upgrade. Repo-specific update: openEMS-Project 13a54ec0 -> 7f6d524f; Ubuntu 27.04 deferred.
   Full changelog review:
   [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md).
+
+- 2026-12-18: Dependency sweep. sdk/tools `==1.67.0` -> `==1.73.1`,
+  uv `==0.13.13` -> `==0.14.0`, pytest-xdist `3.8.0` -> `3.9.0`,
+  ruff `0.17.6` -> `0.17.8`, and codeql-action v4.39.6 -> v4.39.7.
+  Python lockfiles were regenerated with uv 0.14.0, including checker-visible
+  transitive maintenance updates.
+  The dependency checkers now parse uv dry-run update lines from stderr as well
+  as stdout because uv 0.14.0 emits those lines on stderr; this keeps the
+  transitive-drift surface exhaustive.
+  Full shared changelog review:
+  [SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md).
+  Repo-specific updates: mruby `4.1.0` -> `4.1.1`, ws `8.23.1` ->
+  `8.23.3`, and openEMS `7f6d524f` -> `6290cef6`. mruby and ws carry the
+  same security fixes described in the family sweep and require no invocation
+  changes. The openEMS umbrella compare is one submodule-update commit; the
+  nested openEMS compare contains two commits: separable phase/vectorized
+  far-field sums in nf2ff and linking the thread library instead of all of
+  Boost. Both are adopted through the rebuild; no solver CLI, model schema,
+  or analysis contract changes.
+
+2026-12-18 publish-gate follow-up: the refreshed Trivy DB reports
+CVE-2026-140097 in the emsdk-vendored vite 8.3.5. The image now patches
+the vendored package closure to vite 8.3.8 plus rolldown and its Linux x64
+binding 1.2.19 from sha256-verified npm tarballs; vite 8.3.6 through 8.3.8
+and rolldown 1.2.17 through 1.2.19 changelogs were reviewed and contain no
+API adoption needed by the Emscripten tooling. The checker tracks the
+compatible vite 8.3.x and rolldown 1.2.x patch lines for these
+upstream-internal emsdk packages. The feature-bearing vite 8.4.x and
+rolldown 1.5.x lines are not adopted here; they belong to a future emsdk
+rebase or a full vendored-closure review rather than a hidden deferral.
+CVE-2026-97044/97047/97048/97049/97053
+remain in the vendored tsgo Go runtime. The same Go stdlib advisory
+set, plus CVE-2026-97050, appears in Ubuntu's `/usr/bin/pebble` binary. The
+pinned emsdk stage is current and the Ubuntu archive has not rebuilt pebble
+with a fixed Go toolchain, so the IDs are waived to 2027-03-18 and re-verified
+on the next emsdk or ubuntu:26.04 base-stage bump.
+
+2026-12-18 publish-cache hardening: the tools-image publish build now passes a
+per-run `SECURITY_UPDATE_CACHE_BUSTER` build argument and the Dockerfile uses it
+in the final apt security-refresh layer. This preserves cache reuse for heavy
+toolchain/dependency layers while preventing a stale cached apt layer from
+hiding security fixes that were published after the pinned base digest. Local
+builds keep the deterministic `local` default.
+
+2026-12-18 dependency-checker hardening: bundled npm package latest-version
+selection now ignores prerelease versions instead of failing the whole lookup,
+so a beta in a later major cannot hide stable patch drift in the pinned major.

@@ -7,7 +7,7 @@ sources of truth.
 
 ## Invariants
 
-- Python 3.12+, package `src/sim/`, uv `0.13.0`, hatchling, Pydantic v2, and
+- Python 3.12+, package `src/sim/`, uv `0.14.0`, hatchling, Pydantic v2, and
   MCP. Runtime dependencies are limited to `pydantic>=2`, `mcp>=2` and
   `jsonschema>=4`.
 - All contracts are frozen and reject extra fields. Missing facts, tools,
