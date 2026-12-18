@@ -21,6 +21,8 @@ solvers).
 | undici | 6.29.2 (in-place swap of the emsdk-bundled npm copy, `UNDICI_VERSION`/`UNDICI_SHA256`) | MIT | Patched-out npm vulnerability payload |
 | cross-spawn | 7.1.2 (in-place swap of the emsdk-vendored copy, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT | Patched-out emsdk vulnerability payload (CVE-2026-137199) |
 | ws | 8.23.3 (in-place swap of the emsdk-vendored copy, `WS_VERSION`/`WS_SHA256`) | MIT | Patches Emscripten's bundled runtime |
+| vite | 8.3.7 (in-place swap of the emsdk-vendored copy, `VITE_VERSION`/`VITE_SHA256`) | MIT | Patched-out emsdk vulnerability payload (CVE-2026-140097) |
+| rolldown | 1.2.18 with `@rolldown/binding-linux-x64-gnu` 1.2.18 (in-place swap, `ROLLDOWN_VERSION`/`ROLLDOWN_SHA256`/`ROLLDOWN_BINDING_SHA256`) | MIT | Required by the patched vite closure |
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=2` via `uv.lock` | MIT | MCP server |
 | jsonschema | `>=4` via `uv.lock` | MIT | MCP tool-input validation |

@@ -102,6 +102,7 @@ jobs:
           file: docker/sim-tools.Dockerfile
           target: sim-tools
           build-args: |
+            SECURITY_UPDATE_CACHE_BUSTER=${{ github.run_id }}-${{ github.run_attempt }}
             IMAGE_REVISION=${{ github.sha }}
           # dry_run keeps the image in the local daemon for the gates
           # below; nothing reaches the registry.

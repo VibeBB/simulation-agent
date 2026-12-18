@@ -87,6 +87,14 @@ ARG CROSS_SPAWN_VERSION=7.1.2
 ARG CROSS_SPAWN_SHA256=0410553aef3843250cad63603c4d808217ac1ed9f16381879b8617696f64c101
 ARG WS_VERSION=8.23.3
 ARG WS_SHA256=e993eee1617a52afb37bb28de867bff23d8b86cde76582d899b43b3a573d80e3
+# The emsdk stage still vendors vite 8.3.5 (CVE-2026-140097). Patch vite and
+# the rolldown package/binding it requires in place from sha256-verified
+# registry tarballs until the emsdk stage rebases.
+ARG VITE_VERSION=8.3.7
+ARG VITE_SHA256=88296b635f664eb07c07d593a3c4ea06ef295b05205c03adb43d2e381246c319
+ARG ROLLDOWN_VERSION=1.2.18
+ARG ROLLDOWN_SHA256=249e637c26d5e996adb05b643e8008f1ceef511b56d2d48f6c42714566d2e24a
+ARG ROLLDOWN_BINDING_SHA256=b701286d57748c957331922925291e182ea997f18658226170881288efa93e4d
 
 # Fail the build when the left side of a verification pipe (curl|sha256sum)
 # breaks instead of silently passing the right side (hadolint DL4006).
@@ -129,9 +137,8 @@ RUN apt-sources-fallback \
         python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
-# The pinned emsdk 7.0.1 stage already vendors vite 8.3.5 — the
-# CVE-2026-112942 fix version — so no forced install is needed (same
-# outcome as dashboard-agent's emsdk 7.0.0 re-scan). Its bundled npm
+# The pinned emsdk stage vendors vite 8.3.5; the CVE-2026-140097 fixed
+# package is patched in place below. Its bundled npm
 # still vendors undici < 6.29.1; patched in place via a
 # sha256-verified tarball swap — and fail the build if a landed
 # version is still vulnerable.
@@ -173,6 +180,44 @@ RUN for npm_root in /opt/emsdk/node/*/lib/node_modules/npm/node_modules; do \
     && tar -xzf /tmp/ws.tgz -C "${target}" --strip-components=1 \
     && grep -F "\"version\": \"${WS_VERSION}\"" "${target}/package.json" \
     && rm -f /tmp/ws.tgz
+
+# vite 8.3.7 carries the CVE-2026-140097 fix and requires rolldown 1.2.18.
+# Preserve vite's nested dependency closure (notably its picomatch 4.x copy)
+# while replacing the sha256-verified package payloads in the vendored tree.
+RUN curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/vite.tgz "https://registry.npmjs.org/vite/-/vite-${VITE_VERSION}.tgz" \
+    && curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/rolldown.tgz "https://registry.npmjs.org/rolldown/-/rolldown-${ROLLDOWN_VERSION}.tgz" \
+    && curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/rolldown-binding.tgz "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-${ROLLDOWN_VERSION}.tgz" \
+    && echo "${VITE_SHA256}  /tmp/vite.tgz" | sha256sum --check \
+    && echo "${ROLLDOWN_SHA256}  /tmp/rolldown.tgz" | sha256sum --check \
+    && echo "${ROLLDOWN_BINDING_SHA256}  /tmp/rolldown-binding.tgz" | sha256sum --check \
+    && root=/opt/emsdk/upstream/emscripten/node_modules \
+    && target="${root}/vite" \
+    && test -f "${target}/package.json" \
+    && if [ -d "${target}/node_modules" ]; then cp -a "${target}/node_modules" /tmp/vite-node_modules; fi \
+    && rm -rf "${target}" \
+    && mkdir -p "${target}" \
+    && tar -xzf /tmp/vite.tgz -C "${target}" --strip-components=1 \
+    && if [ -d /tmp/vite-node_modules ]; then mv /tmp/vite-node_modules "${target}/node_modules"; fi \
+    && grep -F "\"version\": \"${VITE_VERSION}\"" "${target}/package.json" \
+    && target="${root}/rolldown" \
+    && test -f "${target}/package.json" \
+    && rm -rf "${target}" \
+    && mkdir -p "${target}" \
+    && tar -xzf /tmp/rolldown.tgz -C "${target}" --strip-components=1 \
+    && grep -F "\"version\": \"${ROLLDOWN_VERSION}\"" "${target}/package.json" \
+    && target="${root}/@rolldown/binding-linux-x64-gnu" \
+    && test -f "${target}/package.json" \
+    && rm -rf "${target}" \
+    && mkdir -p "${target}" \
+    && tar -xzf /tmp/rolldown-binding.tgz -C "${target}" --strip-components=1 \
+    && grep -F "\"version\": \"${ROLLDOWN_VERSION}\"" "${target}/package.json" \
+    && rm -f /tmp/vite.tgz /tmp/rolldown.tgz /tmp/rolldown-binding.tgz
 
 # Solvers (GPL; run as unmodified subprocesses) from the checksum-pinned
 # Debian sid .debs: the sid pins reach ngspice 47 and CalculiX 2.23 while
@@ -232,6 +277,22 @@ RUN if ! getent group sim >/dev/null; then groupadd --system sim; fi \
     && chown -R sim:sim /opt/simulation-agent
 
 WORKDIR /workspace
+
+# Refresh apt security fixes after the heavy dependency layers. The publish
+# workflow passes a per-run cache buster so this intentionally cheap layer
+# cannot reuse a stale cached apt archive state.
+ARG SECURITY_UPDATE_CACHE_BUSTER=local
+RUN : "${SECURITY_UPDATE_CACHE_BUSTER}" \
+    && for attempt in 1 2 3 4 5; do \
+        apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update \
+        && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 upgrade -y --no-install-recommends \
+        && rm -rf /var/lib/apt/lists/* \
+        && break; \
+        [ "$attempt" = 5 ] && exit 1; \
+        echo "::warning::apt security-refresh attempt ${attempt} failed; retrying"; \
+        sleep $((attempt * 30)); \
+    done
+
 USER sim
 ENTRYPOINT ["python", "-m", "sim"]
 
