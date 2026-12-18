@@ -1,6 +1,6 @@
 ARG BASE_IMAGE=docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
-ARG UV_VERSION=0.13.13
-ARG UV_DIGEST=sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
+ARG UV_VERSION=0.14.0
+ARG UV_DIGEST=sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f
 # ngspice and calculix-ccx track Debian unstable (sid) instead of the
 # resolute apt pins so the image ships the newest solver releases; the
 # .debs are fetched from the permanent snapshot.debian.org archive and
@@ -20,13 +20,13 @@ FROM emscripten/emsdk:7.0.3@sha256:703408bd4840c3e2be1a774b7887bd2f70371e4be59c7
 
 # mruby/mrubyc build stage: mrbc compiles UX .rb sources into bytecode
 # linked into the mruby/c WASM VM. Same pins as firmware-agent
-# (mruby 4.1.0, mrubyc master for the emscripten HAL).
+# (mruby 4.1.1, mrubyc master for the emscripten HAL).
 FROM ${BASE_IMAGE} AS mruby
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG MRUBY_VERSION=4.1.0
-ARG MRUBY_SHA256=d3f2e4e28b1442f0cafdfa1adf9abdc088611faa7d5833fab66c306fc0b8de15
+ARG MRUBY_VERSION=4.1.1
+ARG MRUBY_SHA256=6cda5e4653568443f92006a0e46febd746098bd789ebac1feafa2498b953f299
 ARG MRUBYC_REF=2dec4802b09be1fc12f388d3c9267ffd9dc6c404
 ARG MRUBYC_SHA256=0860de6a2b4e8adf682e14f3e0f1df7114abdb8749be23ea39cf0133f5b16b84
 
@@ -85,8 +85,8 @@ ARG UNDICI_SHA256=34fa0efc6d579df3d7519bdcd17ada0d9f5dfe5f655b76481a2bd5c9e43e76
 ARG CROSS_SPAWN_VERSION=7.1.2
 # sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz
 ARG CROSS_SPAWN_SHA256=0410553aef3843250cad63603c4d808217ac1ed9f16381879b8617696f64c101
-ARG WS_VERSION=8.23.1
-ARG WS_SHA256=86236e8c3cc4fd2d136d413670efb5b105ebddfbda975f1143b8b0429d584ade
+ARG WS_VERSION=8.23.3
+ARG WS_SHA256=e993eee1617a52afb37bb28de867bff23d8b86cde76582d899b43b3a573d80e3
 
 # Fail the build when the left side of a verification pipe (curl|sha256sum)
 # breaks instead of silently passing the right side (hadolint DL4006).
@@ -238,7 +238,7 @@ ENTRYPOINT ["python", "-m", "sim"]
 FROM ${BASE_IMAGE} AS openems-build
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG OPENEMS_COMMIT=7f6d524f9eff64fe703f991b65916b36b40f57cf
+ARG OPENEMS_COMMIT=6290cef69450b7624499362012de4c22c0ebb471
 
 ENV DEBIAN_FRONTEND=${DEBIAN_FRONTEND}
 

@@ -28,4 +28,5 @@ or file an issue.
 - [adr/](adr/) — design decisions
 - [SDK v1.65.0 feature evaluation](research/sdk-v1.65.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
+- [SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md) — OpenHands SDK/tools adoption decisions
 - [research/](research/) — solver selection research (historical, unchanged)

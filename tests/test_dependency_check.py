@@ -70,7 +70,7 @@ def test_docker_dependency_surfaces_match_simulation_image():
         list_remote_tags=lambda url: ["4.1.0", "4.2.0-rc"] if "mruby/mruby" in url else ["0.13.0"],
     )
     assert {status.name: status.current for status in statuses} == {
-        "UV_VERSION": "0.13.13",
+        "UV_VERSION": "0.14.0",
         "MRUBY_VERSION": docker_arg_pins(ROOT)["MRUBY_VERSION"],
     }
     mruby = next(status for status in statuses if status.name == "MRUBY_VERSION")
@@ -456,3 +456,16 @@ def test_check_bundled_cross_spawn_tracks_pin(tmp_path: Path):
     assert statuses[0].current == "7.1.0"
     assert statuses[0].latest == "7.2.0"
     assert statuses[0].outdated
+
+
+def test_default_run_uv_reads_update_lines_from_stderr(tmp_path: Path) -> None:
+    fake_uv = tmp_path / "fake-uv"
+    fake_uv.write_text(
+        "#!/bin/sh\necho 'Update transitive-dep v1.0.0 -> v1.1.0' >&2\n",
+        encoding="utf-8",
+    )
+    fake_uv.chmod(0o755)
+    output = check_dependency_updates_module._default_run_uv(  # pyright: ignore[reportPrivateUsage]
+        [str(fake_uv)], tmp_path
+    )
+    assert "Update transitive-dep v1.0.0 -> v1.1.0" in output
