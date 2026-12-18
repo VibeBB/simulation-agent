@@ -527,13 +527,15 @@ the `server` assignment in `mcp_server.py` was moved ahead of the
 
 2026-12-18 publish-gate follow-up: the refreshed Trivy DB reports
 CVE-2026-140097 in the emsdk-vendored vite 8.3.5. The image now patches
-the vendored package closure to vite 8.3.7 plus rolldown and its Linux x64
-binding 1.2.18 from sha256-verified npm tarballs; vite 8.3.6/8.3.7 and
-rolldown 1.2.17/1.2.18 changelogs were reviewed and contain no API adoption
-needed by the Emscripten tooling. The feature-bearing vite 8.4.4 and
-rolldown 1.5.1 lines are intentionally deferred to 2027-03-18 because vite is
-an upstream-internal emsdk dependency and 8.3.7/1.2.18 is the least-invasive
-security closure. CVE-2026-97044/97047/97048/97049/97053
+the vendored package closure to vite 8.3.8 plus rolldown and its Linux x64
+binding 1.2.19 from sha256-verified npm tarballs; vite 8.3.6 through 8.3.8
+and rolldown 1.2.17 through 1.2.19 changelogs were reviewed and contain no
+API adoption needed by the Emscripten tooling. The checker tracks the
+compatible vite 8.3.x and rolldown 1.2.x patch lines for these
+upstream-internal emsdk packages. The feature-bearing vite 8.4.x and
+rolldown 1.5.x lines are not adopted here; they belong to a future emsdk
+rebase or a full vendored-closure review rather than a hidden deferral.
+CVE-2026-97044/97047/97048/97049/97053
 remain in the vendored tsgo Go runtime. The same Go stdlib advisory
 set, plus CVE-2026-97050, appears in Ubuntu's `/usr/bin/pebble` binary. The
 pinned emsdk stage is current and the Ubuntu archive has not rebuilt pebble
