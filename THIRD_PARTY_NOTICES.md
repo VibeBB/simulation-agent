@@ -20,6 +20,8 @@ solvers).
 | KiCad-rfsim | commit `5143601169b81980f046620fad4b1c74815c586a` | GPL-3.0 | Optional RF/microstrip modelling |
 | undici | 6.29.2 (in-place swap of the emsdk-bundled npm copy, `UNDICI_VERSION`/`UNDICI_SHA256`) | MIT | Patched-out npm vulnerability payload |
 | cross-spawn | 7.1.2 (in-place swap of the emsdk-vendored copy, `CROSS_SPAWN_VERSION`/`CROSS_SPAWN_SHA256`) | MIT | Patched-out emsdk vulnerability payload (CVE-2026-137199) |
+| tar | 7.5.24 (in-place swap of npm copies, `TAR_VERSION`/`TAR_SHA256`) | BlueOak-1.0.0 | Patches npm copies in emsdk |
+| http-cache-semantics | 4.3.0 (in-place swap of npm copies, `HTTP_CACHE_SEMANTICS_VERSION`/`HTTP_CACHE_SEMANTICS_SHA256`) | BSD-2-Clause | Patches npm copies in emsdk |
 | ws | 8.23.4 (in-place swap of the emsdk-vendored copy, `WS_VERSION`/`WS_SHA256`) | MIT | Patches Emscripten's bundled runtime |
 | vite | 8.3.8 (in-place swap of the emsdk-vendored copy, `VITE_VERSION`/`VITE_SHA256`) | MIT | Patched-out emsdk vulnerability payload (CVE-2026-140097) |
 | rolldown | 1.2.19 with `@rolldown/binding-linux-x64-gnu` 1.2.19 (in-place swap, `ROLLDOWN_VERSION`/`ROLLDOWN_SHA256`/`ROLLDOWN_BINDING_SHA256`) | MIT | Required by the patched vite closure |
