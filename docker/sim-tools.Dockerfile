@@ -85,8 +85,8 @@ ARG UNDICI_SHA256=34fa0efc6d579df3d7519bdcd17ada0d9f5dfe5f655b76481a2bd5c9e43e76
 ARG CROSS_SPAWN_VERSION=7.1.2
 # sha256 of https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz
 ARG CROSS_SPAWN_SHA256=0410553aef3843250cad63603c4d808217ac1ed9f16381879b8617696f64c101
-ARG WS_VERSION=8.23.3
-ARG WS_SHA256=e993eee1617a52afb37bb28de867bff23d8b86cde76582d899b43b3a573d80e3
+ARG WS_VERSION=8.23.4
+ARG WS_SHA256=59990f8b4b3109a7ad3ce00796bf5bfc59a87e2897e9d104b799e0517339ac76
 # The emsdk stage still vendors vite 8.3.5 (CVE-2026-140097). Patch vite and
 # the rolldown package/binding it requires in place from sha256-verified
 # registry tarballs until the emsdk stage rebases.
@@ -299,7 +299,7 @@ ENTRYPOINT ["python", "-m", "sim"]
 FROM ${BASE_IMAGE} AS openems-build
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG OPENEMS_COMMIT=6290cef69450b7624499362012de4c22c0ebb471
+ARG OPENEMS_COMMIT=3970d929800e02fe016b37523a43a4e42a2309d5
 
 ENV DEBIAN_FRONTEND=${DEBIAN_FRONTEND}
 
