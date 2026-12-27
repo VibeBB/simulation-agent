@@ -86,12 +86,12 @@ branch = true
 [tool.vibebb-coverage]
 # Ratchet floors (percent) for scripts/structural_coverage.py, measured on
 # main minus one point for interpreter variance. Raise them, never lower.
-c0 = 81
-c1 = 66
-decision = 59
-c2 = 57
-mcdc = 29
-boundary = 46
+c0 = 83
+c1 = 69
+decision = 64
+c2 = 60
+mcdc = 34
+boundary = 51
 
 [tool.vibebb-mutation]
 # Advisory weekly mutation probe (scripts/mutation_probe.py); never a gate.

@@ -83,3 +83,33 @@ def test_touchstone_rejects_db_values_that_overflow_float_range(tmp_path: Path) 
 def test_microstrip_estimate_is_physical() -> None:
     impedance = microstrip_impedance(2.9, 1.6, 35, 4.4)
     assert 45 < impedance < 55
+
+
+@pytest.mark.parametrize(
+    ("name", "body", "match"),
+    [
+        ("bad.txt", "# HZ S MA R 50\n1 0 0\n", r"\.sNp"),
+        ("short.s1p", "# HZ S\n1 0 0\n", "unsupported Touchstone option line"),
+        ("badtype.s1p", "# HZ Z MA R 50\n1 0 0\n", "unsupported Touchstone option line"),
+        ("badfmt.s1p", "# HZ S XX R 50\n1 0 0\n", "unsupported Touchstone option line"),
+        ("badunit.s1p", "# THZ S MA R 50\n1 0 0\n", "unsupported frequency unit"),
+        ("nor.s1p", "# HZ S MA X 50\n1 0 0\n", "must include R reference"),
+        ("zero_r.s1p", "# HZ S MA R 0\n1 0 0\n", "finite and positive"),
+        ("nan_r.s1p", "# HZ S MA R nan\n1 0 0\n", "finite and positive"),
+        ("noopt.s1p", "1.0 0.1 0.0\n", "option line is missing"),
+        ("incomplete.s1p", "# HZ S MA R 50\n1.0 0.1\n", "incomplete network rows"),
+        ("negfreq.s1p", "# HZ S MA R 50\n-1.0 0.1 0.0\n", "non-finite or negative-frequency"),
+        ("nanval.s1p", "# HZ S RI R 50\n1.0 nan 0.0\n", "non-finite or negative-frequency"),
+        ("comments.s1p", "! leading comment\n\n# KHZ S MA R 75\n100 0.8 45\n", ""),
+    ],
+)
+def test_parse_validation_and_comments(tmp_path: Path, name: str, body: str, match: str) -> None:
+    p = tmp_path / name
+    p.write_text(body, encoding="utf-8")
+    if match:
+        with pytest.raises(ValueError, match=match):
+            parse(p)
+    else:
+        data = parse(p)
+        assert data.reference_ohm == 75.0
+        assert not data.non_passive

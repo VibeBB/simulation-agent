@@ -434,3 +434,7 @@ RUN /usr/bin/python3 -c "import CSXCAD, openEMS, numpy, h5py" \
     && python -m sim doctor --strict
 
 USER sim
+
+# CIS Docker DS-0026: the image is a batch CLI, not a long-running service —
+# mark the absence of a probe explicitly instead of leaving it undefined.
+HEALTHCHECK NONE
